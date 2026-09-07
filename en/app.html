@@ -798,6 +798,34 @@ function smartFill(){
   $('infoList').innerHTML = '';
   $('specList').innerHTML = '';
 
+  /* ---- 0. Clear before filling ---------------------------------------
+     The parser only ever wrote the fields it managed to find, so whatever
+     it missed silently kept the PREVIOUS paste's value. Paste one agent's
+     listing, then a second brokerage's, and the post came out carrying
+     agent A's name, phone and licence under brokerage B — a mixed-identity
+     advertisement, which is a worse violation than a missing disclosure.
+
+     Listing details always reset: they describe this property and nothing
+     carries over. Identity details (agent, phone, brokerage, licence) are
+     usually the user's OWN and should survive paste after paste — so they
+     are cleared only when the pasted text carries identity of its own,
+     which is exactly the case that produced the bug. */
+  ['title','loc','price','beds','baths','area','extra1','info']
+    .forEach(function(id){ if ($(id)) $(id).value = ''; });
+  if ($('badge')) $('badge').selectedIndex = 0;
+  if ($('ptype')) $('ptype').selectedIndex = 0;
+
+  var IDENTITY_SIGNAL = new RegExp(
+      '(?:DRE|BRE|TREC|Lic(?:ense)?)\\s*#?\\s*:?\\s*[A-Z]?\\d{5}'      // a licence number
+    + '|\\b(?:Realty|Real\\s*Estate|Properties|Realtors|Brokerage|Group)\\b' // a firm name
+    + '|\\bREALTORS?\\b|\\bBroker\\b'                                    // a title
+    + '|[Ll]isted\\s*by|[Pp]resented\\s*by|[Oo]ffered\\s*by|[Mm]arketed\\s*by' // an attribution
+    + '|(?:\\+?1[\\s.\\-]?)?\\(?[2-9]\\d{2}\\)?[\\s.\\-]?\\d{3}[\\s.\\-]?\\d{4}', 'i'); // a phone
+  if (IDENTITY_SIGNAL.test(raw)){
+    ['agent','phone','brokerage','license']
+      .forEach(function(id){ if ($(id)) $(id).value = ''; });
+  }
+
   var lines = raw.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
   var work  = raw.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ');
   var filled = [];
@@ -807,7 +835,10 @@ function smartFill(){
   var mlsM = work.match(/MLS\s*#?\s*:?\s*([A-Z0-9][A-Z0-9\-]{3,14})/i);
   if (mlsM){ infos.push('MLS# ' + mlsM[1]); work = work.replace(mlsM[0], ' '); }
 
-  var licM = work.match(/(?:DRE|BRE|Lic(?:ense)?)\s*#?\s*:?\s*([A-Z]?\d{5,10})/i);
+  /* TREC added for Texas, and the digit ceiling raised from 10 to 14: a
+     longer number used to be truncated SILENTLY, which puts a wrong licence
+     on the post — worse than an empty field, and a violation in itself. */
+  var licM = work.match(/(?:DRE|BRE|TREC|Lic(?:ense)?)\s*#?\s*:?\s*([A-Z]{0,2}\d{5,14})/i);
   if (licM){
     if ($('license')){ $('license').value = licM[1]; filled.push('license'); }
     work = work.replace(licM[0], ' ');
@@ -923,8 +954,33 @@ function smartFill(){
   if (!agent){
     // "Danielle Owens, Lic# ..." or "Sam Becker · 406.555.0143"
     for (var b = 0; b < lines.length && !agent; b++){
-      var bm = lines[b].match(/^([A-Z][a-z]+\s+[A-Z][a-z'\-]+)\s*(?:,|·|\||-|\s)\s*(?:DRE|BRE|Lic|\(?\d)/);
+      var bm = lines[b].match(/^([A-Z][a-z]+\s+[A-Z][a-z'\-]+)\s*(?:,|·|\||-|\s)\s*(?:DRE|BRE|TREC|Lic|\(?\d)/);
       if (bm) agent = bm[1];
+    }
+  }
+  /* Three of the four ways US agents actually sign a listing post used to
+     fail, and only "Listed by X" worked. The two below cover the rest. */
+  if (!agent){
+    // "Jordan Reyes, REALTOR®"  ·  "Kevin Osei | Meridian Real Estate"
+    for (var c1 = 0; c1 < lines.length && !agent; c1++){
+      var cm = lines[c1].match(
+        /^([A-Z][a-z]+(?:\s+[A-Z][a-z'\-]+){1,2})\s*[,|·\-]\s*(?:REALTORS?|Realtors?|Broker|Associate\s+Broker|Sales\s+Agent|Agent|[A-Z][A-Za-z&'\-]*\s+(?:Realty|Real\s*Estate|Properties|Group|Realtors|Brokerage))/);
+      if (cm) agent = cm[1];
+    }
+  }
+  var NOT_A_NAME = /\b(?:home|house|family|listed|listing|open|sale|sold|price|new|beautiful|stunning|modern|luxury|condo|estate|property|ready|move|just|dream|charming|spacious|updated|renovated|welcome|tour|coming|soon|acre|lot)\b/i;
+  var LOOKS_LIKE_CONTACT = /\b(?:Realty|Real\s*Estate|Properties|Realtors|Brokerage|Group)\b|(?:DRE|BRE|TREC|Lic)\s*#?\s*\d|(?:\+?1[\s.\-]?)?\(?[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}/i;
+  if (!agent){
+    // A bare "Jordan Reyes" on its own line, directly above or below the
+    // brokerage / licence / phone block. Guarded twice so a headline like
+    // "Stunning Family Home" cannot be mistaken for a person.
+    for (var c2 = 0; c2 < lines.length && !agent; c2++){
+      var L2 = lines[c2];
+      if (L2.length > 35) continue;
+      if (!/^[A-Z][a-z]+(?:\s+[A-Z][a-z'\-]+){1,2}$/.test(L2)) continue;
+      if (NOT_A_NAME.test(L2) || LOOKS_LIKE_CONTACT.test(L2)) continue;
+      var near = (lines[c2 - 1] || '') + ' \n ' + (lines[c2 + 1] || '');
+      if (LOOKS_LIKE_CONTACT.test(near)) agent = L2;
     }
   }
   if (agent){
@@ -935,8 +991,18 @@ function smartFill(){
 
   /* ---- 10. Brokerage ---- */
   var BRANDS = /\b((?:Keller\s*Williams|RE\/?MAX|Coldwell\s*Banker|Century\s*21|Berkshire\s*Hathaway|Sotheby'?s(?:\s*International)?|Compass|eXp\s*Realty|Douglas\s*Elliman|Corcoran|Redfin|Howard\s*Hanna|Realty\s*ONE|Better\s*Homes)(?:\s*(?:Realty|Real\s*Estate|HomeServices))?)\b/i;
-  var broM = work.match(BRANDS)
-          || work.match(/\b([A-Z][A-Za-z&'\-]+(?:\s+[A-Z][A-Za-z&'\-]+){0,2}\s+(?:Realty|Real\s*Estate|Properties|Group|Realtors|Brokerage))\b/);
+  /* Matched PER LINE, never on the flattened text. Run together, an agent
+     line and a brokerage line became one string, and "Jordan Reyes" +
+     "Reyes Realty Group" came out as the brokerage "Jordan Reyes Reyes
+     Realty" — the agent's own name printed as his firm. */
+  var FIRM = /\b([A-Z][A-Za-z&'\-]+(?:\s+[A-Z][A-Za-z&'\-]+){0,2}\s+(?:Realty|Real\s*Estate|Properties|Group|Realtors|Brokerage))\b/;
+  var broM = null;
+  for (var g = 0; g < lines.length && !broM; g++){
+    /* drop the agent's name from the line first, so a "Name, Firm" line
+       cannot fold the name into the firm */
+    var gl = agent ? lines[g].split(agent).join(' ') : lines[g];
+    broM = gl.match(BRANDS) || gl.match(FIRM);
+  }
   if (broM && $('brokerage')){
     $('brokerage').value = broM[1].replace(/\s+/g, ' ').trim().slice(0, 40);
     filled.push('brokerage');
