@@ -26,18 +26,24 @@ const fail = (file, msg) => problems.push({ file, msg });
 const PUBLISHED = [
   'index.html', 'app.html', 'about.html', '404.html',
   'en/index.html', 'en/app.html', 'en/about.html',
-  'en/brokerage.html', 'en/legal.html',
   'stats.html',
 ];
+
+/* مسودّات جاهزة لكنها محجوبة عن النشر حتى موافقة المالك (M10 · M19).
+   تعيش في docs/drafts/ خارج Git، فلا تصل إلى المستودع العام ولا إلى الموقع.
+   لإعادتها: انسخها إلى en/ ثم أعِد أسماءها إلى PUBLISHED أعلاه. */
+const HELD_BACK = ['docs/drafts/brokerage.html', 'docs/drafts/legal.html'];
 
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const pages = PUBLISHED.filter((f) => existsSync(join(ROOT, f)));
 const missing = PUBLISHED.filter((f) => !existsSync(join(ROOT, f)));
 missing.forEach((f) => notes.push(`صفحة مُعلَنة غير موجودة (تُتجاهَل): ${f}`));
+HELD_BACK.filter((f) => existsSync(join(ROOT, f)))
+  .forEach((f) => notes.push(`محجوبة عن النشر بانتظار موافقة المالك: ${f}`));
 
 /* ── 1. لا نص نائب على صفحة إنتاج ─────────────────────────────────────
-   en/legal.html و en/brokerage.html فيهما {{OWNER_POSTAL_ADDRESS}} عمداً
-   حتى يملأه المالك (البند M10). وجوده يمنع النشر — وهذا هو المقصود. */
+   مثال حيّ: مسودّة السياسات فيها {{OWNER_POSTAL_ADDRESS}} عمداً حتى يملأه
+   المالك (البند M10)، ووجوده يمنع نشرها — وهذا هو المقصود. */
 for (const f of pages) {
   const src = read(f);
   const marks = [...src.matchAll(/\{\{\s*([A-Z0-9_]+)\s*\}\}/g)].map((m) => m[1]);
