@@ -219,6 +219,26 @@
   .mailbox{background:var(--panel2); border:1px solid var(--accent); border-radius:11px;
            padding:13px; text-align:center; font-size:16px; font-weight:800; color:var(--accent);
            direction:ltr; user-select:all; margin:12px 0}
+
+  /* ---- Advertising-compliance checklist ---- */
+  #compBox{margin-top:12px; border:1px solid var(--border); border-radius:12px; overflow:hidden}
+  #compBox .comp-head{display:flex; align-items:center; gap:8px; padding:9px 12px;
+                      font-size:12.5px; font-weight:700; letter-spacing:.2px}
+  #compBox.pass .comp-head{background:rgba(45,212,167,.12); color:#5fe3bd}
+  #compBox.fail .comp-head{background:rgba(255,138,128,.12); color:#ff9a90}
+  #compBox ul{list-style:none; margin:0; padding:6px 12px 10px}
+  #compBox li{display:flex; gap:8px; align-items:flex-start; font-size:12px; line-height:1.55;
+              color:var(--muted); padding:4px 0}
+  #compBox li .mk{flex:0 0 auto; font-weight:700}
+  #compBox li.ok .mk{color:#5fe3bd}
+  #compBox li.no .mk{color:#ff9a90}
+  #compBox li.no{color:var(--text)}
+  #compBox .cite{display:block; font-size:10.5px; color:var(--muted); opacity:.8; margin-top:2px}
+  #compBox .cite a{color:inherit; text-decoration:underline}
+  #compBox.flash{animation:compFlash .9s ease-out 2}
+  @keyframes compFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,138,128,0)}
+                       35%{box-shadow:0 0 0 4px rgba(255,138,128,.35)}}
+  @media (prefers-reduced-motion: reduce){ #compBox.flash{animation:none; border-color:#ff9a90} }
   /* start لا right: أزرار الدعم السريعة كانت محاذاة يميناً — بقية من RTL */
   .qopt{display:block; width:100%; text-align:start; background:var(--panel2); border:1px solid var(--border);
         border-radius:10px; padding:11px 13px; margin-bottom:7px; color:var(--text);
@@ -505,9 +525,19 @@ Lone Star Realty"></textarea>
         <input type="checkbox" id="eho" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer">
         Show Equal Housing Opportunity mark
       </label>
-      <p style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:8px">
-        Most states require the brokerage name on advertising, and many brokerages require the EHO mark. Check your local rules.
-        Aqari Design is not a law firm and does not verify that a post meets your state, MLS or brokerage requirements &#8212; that stays with you.
+
+      <label class="fld" for="usState" style="margin-top:16px">Advertising rules to follow</label>
+      <select id="usState">
+        <option value="">Not set &#8212; no checks</option>
+        <option value="TX">Texas &#8212; TREC</option>
+        <option value="FL">Florida &#8212; FREC</option>
+        <option value="CA">California &#8212; DRE</option>
+      </select>
+      <div id="compBox" hidden></div>
+
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px">
+        These checks cover the disclosure rules we cite and nothing more. They are not legal advice, and Aqari Design is not a law firm.
+        Your MLS, your brokerage and your state may require more, and meeting those requirements stays with you.
       </p>
     </div>
 
@@ -1756,12 +1786,33 @@ function drawEhoMark(c, x, cy, sz){
   c.restore();
 }
 
+/* ---- TREC 535.155 enforcement -------------------------------------------
+   Texas requires the broker's name to be at least HALF the size of the largest
+   contact information shown for any sales agent or team. That is a TYPE-SIZE
+   rule, not a content rule — a template library cannot enforce it, a renderer
+   can. These are the largest agent/phone sizes each template can paint, read
+   straight out of the template functions below (in 1080-wide units).
+   fitText() only ever shrinks, so taking the maximum is the safe side.
+   ⚠️ If you change an agent/phone font size in any template, change it here
+      too, or the guarantee we sell silently stops being true. */
+var CONTACT_MAX_PX = { modern:32, luxury:27, clean:32, card:27, gallery:27, strip:26 };
+
+/* Brokerage type size actually used: our own floor of 17, or half the largest
+   agent contact on this template — whichever is larger. */
+function brokerageFontPx(){
+  var contact = CONTACT_MAX_PX[state.tpl] || 32;
+  return Math.max(17, contact / 2);
+}
+
 /* Height reserved for the strip — the template is drawn above it, never under it. */
 function complianceH(W){
   var bro = ($('brokerage') && $('brokerage').value.trim()) || '';
   var lic = ($('license')   && $('license').value.trim())   || '';
   var eho = $('eho') && $('eho').checked;
-  return (bro || lic || eho) ? 46*(W/1080) : 0;
+  if (!(bro || lic || eho)) return 0;
+  /* The bar grows with the type it has to hold, so raising the brokerage size
+     for compliance can never clip it. */
+  return Math.max(46, brokerageFontPx() * 2.4) * (W/1080);
 }
 
 function drawCompliance(c, W, H){
@@ -1791,12 +1842,112 @@ function drawCompliance(c, W, H){
   }
   var right = [bro, lic ? 'Lic# ' + lic : ''].filter(Boolean).join('   \u00B7   ');
   if (right){
-    c.font = '600 ' + (17*s) + 'px ' + SANS;
+    c.font = '600 ' + (brokerageFontPx()*s) + 'px ' + SANS;
     c.fillStyle = 'rgba(255,255,255,0.92)';
     c.textAlign = 'right';
     c.fillText(right, W - 26*s, cy + 1*s);
   }
   c.restore();
+}
+
+/* ---------- US advertising-disclosure checks ----------------------------
+   Scope is deliberately narrow: only the disclosure rules we cite below, in
+   three states. Everything else \u2014 MLS rules, brokerage policy, fair-housing
+   wording, team-name registration \u2014 is out of scope and said so in the UI.
+   Nothing here is legal advice. */
+var US_STATE_RULES = {
+  TX: {
+    name: 'Texas (TREC)',
+    cite: 'TREC Rule 535.155',
+    url: 'https://www.trec.texas.gov/article/what-you-need-know-comply-our-social-media-rules',
+    checks: [
+      { id:'bro',  label:"Broker's name appears on the post",
+        note:"Rule 535.155 counts social media as advertising.",
+        test:function(v){ return !!v.bro; } },
+      { id:'half', label:"Broker's name is at least half the size of the largest agent contact",
+        note:function(){ return 'On this template: agent contact up to ' + (CONTACT_MAX_PX[state.tpl]||32)
+                              + 'px, broker name ' + brokerageFontPx() + 'px \u2014 enforced automatically.'; },
+        test:function(v){ return !v.bro || brokerageFontPx() >= (CONTACT_MAX_PX[state.tpl]||32)/2; } },
+      { id:'who',  label:'Agent or team name is shown',
+        note:'The rule asks for the name of the license holder or team placing the ad.',
+        test:function(v){ return !!v.agent; } }
+    ]
+  },
+  FL: {
+    name: 'Florida (FREC)',
+    cite: 'Fla. Admin. Code 61J2-10.025 \u00B7 citation fine 61J2-24.002',
+    url: 'https://open-exam-prep.com/blog/florida-real-estate-advertising-rules-2026',
+    checks: [
+      { id:'bro',  label:'Licensed name of the brokerage firm appears',
+        note:'Required on every ad, including social posts. Standard citation is $1,000.',
+        test:function(v){ return !!v.bro; } },
+      { id:'full', label:'Brokerage name looks like a full firm name, not initials',
+        note:'The rule asks for the licensed name of the firm as registered.',
+        test:function(v){ return !v.bro || v.bro.replace(/[^A-Za-z]/g,'').length >= 6; } }
+    ]
+  },
+  CA: {
+    name: 'California (DRE)',
+    cite: 'Cal. Bus. & Prof. Code \u00A710140.6 \u00B7 DRE advertising guidance',
+    url: 'https://www.adhischools.com/blog/advertising-laws-california-real-estate',
+    checks: [
+      { id:'lic',  label:'DRE license number is shown',
+        note:'Required on digital advertising.',
+        test:function(v){ return !!v.lic; } },
+      { id:'lic8', label:'License number is 8 digits, leading zeros kept',
+        note:'DRE numbers are 8 digits. Type it exactly, zeros included.',
+        test:function(v){ return !v.lic || /^\d{8}$/.test(v.lic.replace(/\s/g,'')); } },
+      { id:'bro',  label:"Employing brokerage's exact approved name appears",
+        note:'Must match the name on the brokerage licence.',
+        test:function(v){ return !!v.bro; } }
+    ]
+  }
+};
+
+function complianceValues(){
+  return {
+    bro:   ($('brokerage') && $('brokerage').value.trim()) || '',
+    lic:   ($('license')   && $('license').value.trim())   || '',
+    agent: ($('agent')     && $('agent').value.trim())     || '',
+    eho:   !!($('eho') && $('eho').checked)
+  };
+}
+
+/* Returns null when no state is selected \u2014 that is the default, and it keeps
+   the editor behaving exactly as it did before this feature existed. */
+function checkCompliance(){
+  var code = $('usState') ? $('usState').value : '';
+  var rule = US_STATE_RULES[code];
+  if (!rule) return null;
+  var v = complianceValues();
+  var items = rule.checks.map(function(ch){
+    var ok = false;
+    try { ok = !!ch.test(v); } catch(e){ ok = false; }   // a broken check must never claim a pass
+    return { label: ch.label, ok: ok,
+             note: typeof ch.note === 'function' ? ch.note() : ch.note };
+  });
+  return { rule: rule, items: items, failed: items.filter(function(i){ return !i.ok; }) };
+}
+
+function renderCompliance(){
+  var box = $('compBox');
+  if (!box) return;
+  var r = checkCompliance();
+  if (!r){ box.hidden = true; box.innerHTML = ''; return; }
+  var pass = r.failed.length === 0;
+  box.hidden = false;
+  box.className = pass ? 'pass' : 'fail';
+  var head = pass
+    ? '\u2713 Ready for ' + r.rule.name
+    : '\u26A0 ' + r.failed.length + ' item' + (r.failed.length > 1 ? 's' : '') + ' to fix for ' + r.rule.name;
+  var lis = r.items.map(function(i){
+    return '<li class="' + (i.ok ? 'ok' : 'no') + '"><span class="mk">' + (i.ok ? '\u2713' : '\u00D7')
+         + '</span><span>' + i.label + '<span class="cite">' + i.note + '</span></span></li>';
+  }).join('');
+  box.innerHTML = '<div class="comp-head">' + head + '</div><ul>' + lis
+    + '<li class="ok"><span class="mk">\u2139</span><span>Checked against ' + r.rule.cite
+    + '<span class="cite"><a href="' + r.rule.url + '" target="_blank" rel="noopener">Read the rule</a>'
+    + ' &#183; disclosure rules only, not legal advice</span></span></li></ul>';
 }
 
 function render(){
@@ -1805,6 +1956,7 @@ function render(){
   const barH = complianceH(state.W);
   templates[state.tpl](ctx, state.W, state.H - barH, getData());
   drawCompliance(ctx, state.W, state.H);
+  renderCompliance();   /* the checklist must follow the canvas, never drift from it */
 }
 
 /* ---------- الأحداث ---------- */
@@ -1823,7 +1975,7 @@ document.querySelectorAll('#sizeRow .size-btn').forEach(b => b.onclick = () => {
   render();
 });
 
-['badge','ptype','title','loc','price','currency','beds','baths','area','extra1','info','agent','phone','brokerage','license']
+['badge','ptype','title','loc','price','currency','beds','baths','area','extra1','info','agent','phone','brokerage','license','usState']
   .forEach(id => $(id).addEventListener('input', render));
 $('eho').addEventListener('change', render);
 
@@ -2053,6 +2205,25 @@ function deliverImage(blob, name){
 
 function download(type){
   if (!requirePro('Downloading designs')) return;
+
+  /* Brand Lock. Exporting a post that fails the disclosure checks for the state
+     the agent picked is the exact thing they are paying us to prevent, so we
+     stop it here rather than after the file is on their phone.
+     No state picked ⇒ checkCompliance() returns null ⇒ the original flow is
+     untouched for everyone who is not using this feature. */
+  var comp = checkCompliance();
+  if (comp && comp.failed.length){
+    renderCompliance();
+    var box = $('compBox');
+    if (box){
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      box.classList.remove('flash');
+      void box.offsetWidth;              // restart the animation on a repeat click
+      box.classList.add('flash');
+    }
+    return;                              // no quota is spent: nothing was produced
+  }
+
   if (sb && user && isPro() && downloadsCount >= PRO_MONTHLY_DOWNLOADS){
     $('cloudMsg').textContent = '⛔ You have used all ' + PRO_MONTHLY_DOWNLOADS + ' designs in your plan this month — it resets at the start of next month';
     $('planBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2325,7 +2496,7 @@ function showPayGuard(){
   }, 4000);
 }
 
-const FIELD_IDS = ['badge','ptype','title','loc','price','currency','beds','baths','area','extra1','info','agent','phone','brokerage','license'];
+const FIELD_IDS = ['badge','ptype','title','loc','price','currency','beds','baths','area','extra1','info','agent','phone','brokerage','license','usState'];
 
 function collectDesign(){
   const o = { tpl: state.tpl, W: state.W, H: state.H, color: state.color };
