@@ -270,14 +270,28 @@
     .header-actions .btn{padding:8px 12px; font-size:12.5px}
     .userbox{font-size:11px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
     main{flex-direction:column}
-    aside{width:100%; order:1; overflow:visible}
-    .stage{order:2; padding:14px}
-    canvas{max-height:70vh}
+    /* المعاينة أولاً وملتصقة أعلى الشاشة.
+       كانت لوحة التحكم أولاً والمعاينة بعدها، فكان على مستخدم الجوال أن
+       ينزل ~2,600 بكسل (ثلاث شاشات ونصف) ليرى أول بكسل من التصميم الذي
+       يصنعه، ثم ينزل مجدداً بعد كل تعديل ليرى أثره. وجمهور المنتج على
+       إنستقرام، أي على الجوال. */
+    aside{width:100%; order:2; overflow:visible; padding-bottom:104px}
+    .stage{order:1; padding:10px; position:sticky; top:0; z-index:6;
+           box-shadow:0 10px 24px #0007; border-bottom:1px solid var(--border)}
+    canvas{max-height:38vh}
+    .hint{display:none}
     /* على الجوال: أيقونة دائرية مرفوعة فوق شريط أدوات المتصفح السفلي */
+    /* في الزاوية السفلية الطرفية وأصغر: كان في منتصف الحافة اليسرى فوق
+       صف المقاسات، فمن ينقر «Square» — وهو المقاس الافتراضي — يفتح الدعم.
+       تكرار للدرس 11: الخصائص المنطقية تضع الزر في جهة مختلفة بين
+       RTL وLTR، فوقع في الإنجليزية على عنصر تفاعلي دون العربية. */
     .fab{
-      width:56px; height:56px; padding:0; border-radius:50%;
-      bottom:calc(86px + env(safe-area-inset-bottom, 0px)); inset-inline-start:14px; z-index:45;
-      justify-content:center; font-size:24px; line-height:1;
+      width:46px; height:46px; padding:0; border-radius:50%;
+      bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:45;
+      /* القاعدة الأساسية تضبط inset-inline-start، ولا يكفي ضبط end هنا:
+         تُضبط الجهتان معاً فتفوز start ويبقى الزر مكانه. لا بد من إلغائها. */
+      inset-inline-start:auto; inset-inline-end:12px;
+      justify-content:center; font-size:21px; line-height:1;
       background:var(--accent); color:#04241b; border:none;
       box-shadow:0 6px 20px #000b;
     }
