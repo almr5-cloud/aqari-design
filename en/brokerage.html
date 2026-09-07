@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!--
+  ⛔ NOT READY TO PUBLISH. Blocked on docs/manual-actions.md:
+    M4 / M5 — Whop plan IDs for Brokerage Setup ($299) and Brokerage Monthly ($149).
+              Until they exist the CTA is email, which is honest but slower.
+    M19     — owner approval of en/legal.html, which this page links to.
+  Pre-publish grep for "{{" must come back empty.
+-->
+
+<title>Brand Lock for Brokerages | Aqari Design</title>
+<meta name="description" content="Lock your brokerage name, license number and state advertising rule into every listing post your agents make. The editor refuses to export a post that fails the check.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f1219">
+<link rel="canonical" href="https://aqaridesign.com/en/brokerage.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aqari Design">
+<meta property="og:url" content="https://aqaridesign.com/en/brokerage.html">
+<meta property="og:title" content="Brand Lock for Brokerages — Aqari Design">
+<meta property="og:description" content="Your brokerage name, license and state rule locked into every agent's listing post.">
+<meta property="og:image" content="https://aqaridesign.com/og-image.png">
+<meta property="og:locale" content="en_US">
+
+<style>
+  :root{--bg:#0f1219;--panel:#171c26;--panel2:#1e2430;--border:#2a3242;
+        --text:#e8ecf4;--muted:#8b94a7;--accent:#2dd4a7;--bad:#ff9a90}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.8;font-size:16.5px;
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  img{max-width:100%;display:block}
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
+  header{border-bottom:1px solid var(--border);background:#12161f;position:sticky;top:0;z-index:20}
+  .nav-in{max-width:860px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;color:var(--text)}
+  .brand img{width:32px;height:32px;border-radius:8px}
+  .nav-in .sp{margin-left:auto;display:flex;gap:10px}
+  .lnk{font-size:13.5px;color:var(--muted);text-decoration:none;border:1px solid var(--border);
+       padding:6px 12px;border-radius:8px;white-space:nowrap}
+  .lnk:hover{border-color:var(--accent);color:var(--accent)}
+  main{padding:56px 0 20px}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-size:40px;font-weight:800;line-height:1.18;letter-spacing:-1.3px;margin-bottom:16px}
+  .sub{color:var(--muted);font-size:18.5px;line-height:1.7;margin-bottom:28px}
+  h2{font-size:25px;font-weight:700;margin:52px 0 14px;letter-spacing:-.5px}
+  h3{font-size:17px;font-weight:700;margin:22px 0 6px}
+  p{margin-bottom:14px;color:#c6cddb}
+  ul{margin:0 0 16px 20px;color:#c6cddb}
+  li{margin-bottom:9px}
+  strong{color:var(--text)}
+  .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin:24px 0}
+  .box.warn{border-color:#e0a02f55;background:#1d1a14}
+  .cta{display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:#04241b;font-weight:700;
+       padding:15px 30px;border-radius:12px;text-decoration:none;font-size:16.5px}
+  .cta.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .ctas{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 4px}
+  .fine{font-size:13px;color:#6b7385;line-height:1.7}
+
+  /* --- the type-size demonstration --- */
+  .demo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
+  .card{background:var(--panel2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .card.bad{border-color:#ff8a8055}
+  .card.good{border-color:#2dd4a755}
+  .card .tag{font-size:12px;font-weight:700;letter-spacing:.4px;padding:8px 14px}
+  .card.bad .tag{background:rgba(255,138,128,.12);color:var(--bad)}
+  .card.good .tag{background:rgba(45,212,167,.12);color:#5fe3bd}
+  .shot{padding:18px 16px 0;background:linear-gradient(160deg,#243040,#151b25)}
+  .shot .price{font-size:26px;font-weight:800;letter-spacing:-.6px}
+  .shot .addr{font-size:12.5px;color:#9aa6b8;margin-bottom:26px}
+  .strip{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+         background:rgba(8,10,14,.92);margin:0 -16px;padding:9px 14px;border-top:1px solid rgba(255,255,255,.18)}
+  .agentname{font-weight:800;font-size:20px;letter-spacing:-.3px}
+  .brokername{font-weight:700;color:#dfe6f2}
+  .bad .brokername{font-size:7px;opacity:.75}
+  .good .brokername{font-size:10px}
+  .why{font-size:12.5px;color:var(--muted);padding:10px 14px 14px;line-height:1.6}
+  @media(max-width:640px){
+    h1{font-size:29px}
+    .demo{grid-template-columns:1fr}
+    main{padding:38px 0 16px}
+  }
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);color:#c6cddb}
+  th{color:var(--text);font-weight:700;font-size:13.5px;letter-spacing:.3px}
+  td.num{white-space:nowrap;font-weight:700;color:var(--text)}
+  footer{border-top:1px solid var(--border);margin-top:60px;padding:28px 0 46px;color:var(--muted);font-size:13.5px}
+  footer a{color:var(--muted);text-decoration:none;margin-inline-end:18px}
+  footer a:hover{color:var(--accent)}
+  .disclaimer{font-size:12.5px;color:#6b7385;margin-top:18px;line-height:1.75}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-in">
+    <a class="brand" href="./"><img src="../logo.png" alt="Aqari Design logo">Aqari Design</a>
+    <div class="sp">
+      <a class="lnk" href="app.html">Try the editor</a>
+      <a class="lnk" href="#start">Talk to us</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <p class="eyebrow">For brokerages and teams</p>
+    <h1>Your agents cannot post it wrong if the export refuses to run.</h1>
+    <p class="sub">
+      Brand Lock puts your brokerage name, your license number and your state's advertising rule into every
+      listing post your agents make — and blocks the download when a post fails the check. You stop reviewing
+      graphics one at a time.
+    </p>
+
+    <div class="ctas">
+      <a class="cta" href="#start">Get your brokerage set up &rarr;</a>
+      <a class="cta ghost" href="app.html">See the editor first</a>
+    </div>
+    <p class="fine">Setup $299, then $149/month for up to 10 agents. Full refund inside 14 days.</p>
+
+    <h2>The rule nobody notices until it is broken</h2>
+    <p>
+      Most agents know the brokerage name has to be on the ad. Far fewer know that in Texas it also has to be
+      a certain <em>size</em>. TREC Rule 535.155 requires the broker's name in a readily noticeable location
+      at <strong>at least half the size of the largest contact information</strong> shown for any sales agent
+      or team &mdash; and it counts social media as advertising.
+    </p>
+    <p>
+      That is why this is easy to fail while looking fine. The name <em>is</em> on the post. It is just small.
+    </p>
+
+    <div class="demo">
+      <div class="card bad">
+        <div class="tag">✕ Fails the size rule</div>
+        <div class="shot">
+          <div class="price">$875,000</div>
+          <div class="addr">Austin, TX &mdash; Westlake</div>
+          <div class="strip">
+            <span class="agentname">Jordan Reyes</span>
+            <span class="brokername">Reyes Realty Group</span>
+          </div>
+        </div>
+        <p class="why">The brokerage name is there, so it looks handled. At roughly a third of the agent's
+          name it is still under the half-size line.</p>
+      </div>
+      <div class="card good">
+        <div class="tag">✓ Passes</div>
+        <div class="shot">
+          <div class="price">$875,000</div>
+          <div class="addr">Austin, TX &mdash; Westlake</div>
+          <div class="strip">
+            <span class="agentname">Jordan Reyes</span>
+            <span class="brokername">Reyes Realty Group</span>
+          </div>
+        </div>
+        <p class="why">Same design. The renderer sizes the brokerage name from the largest agent contact on
+          that template, so the ratio holds automatically.</p>
+      </div>
+    </div>
+    <p class="fine">
+      Illustration of the type-size ratio, not a screenshot of your account.
+      Rule text: <a href="https://www.trec.texas.gov/article/what-you-need-know-comply-our-social-media-rules" target="_blank" rel="noopener">TREC 535.155</a>.
+    </p>
+
+    <h2>Why a template library cannot fix this</h2>
+    <p>
+      A size ratio is a <strong>rendering</strong> rule, not a content rule. A Canva template can hold a text
+      box with your brokerage name in it. It cannot stop an agent shrinking that box, moving it behind a photo,
+      or deleting it because the layout looked tighter without it. Nothing in a template library checks the
+      finished artwork before it goes out.
+    </p>
+    <p>
+      Aqari Design draws the post rather than handing over a file to edit. That is the whole difference: the
+      brokerage strip is painted by the renderer, its type size is computed from the largest agent contact on
+      that template, and the export button will not produce a file when a check fails.
+    </p>
+
+    <h2>What Brand Lock covers</h2>
+    <table>
+      <thead><tr><th>State</th><th>What we check</th><th>Rule we cite</th></tr></thead>
+      <tbody>
+        <tr><td class="num">Texas</td>
+            <td>Broker's name present · at least half the size of the largest agent contact · agent or team name shown</td>
+            <td>TREC 535.155</td></tr>
+        <tr><td class="num">Florida</td>
+            <td>Licensed name of the brokerage firm present, as a firm name rather than initials</td>
+            <td>FREC advertising rules</td></tr>
+        <tr><td class="num">California</td>
+            <td>8-digit DRE license number with leading zeros · employing brokerage's approved name</td>
+            <td>B&amp;P §10140.6 · DRE guidance</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box warn">
+      <strong>What this is not.</strong> We check the disclosure rules named above and nothing else. We do not
+      check your MLS rules, your own brokerage policy, fair-housing wording, team-name registration, or any
+      state not in that table. A post that passes our checks can still break a rule we do not check.
+      <strong>Aqari Design is not a law firm, does not give legal advice, and does not certify any post as
+      compliant.</strong> The editor says so on the same screen as the checklist. Final responsibility stays
+      with you and your agents.
+    </div>
+
+    <h2>What you get</h2>
+    <ul>
+      <li><strong>A locked brokerage profile</strong> — logo, licensed name, license number, brand color and
+        state rule. Your agents cannot edit or remove it.</li>
+      <li><strong>A seat for each agent</strong>, up to 10 on the standard plan.</li>
+      <li><strong>A live checklist</strong> under the fields showing each rule, whether it passes, and a link
+        to the rule text.</li>
+      <li><strong>A blocked export</strong> when a check fails, with the reason named. No quota is spent.</li>
+      <li><strong>Six templates in three sizes</strong> — feed square, portrait and story, at full resolution.</li>
+      <li><strong>Smart Paste</strong> — paste the raw listing description and the fields fill themselves.</li>
+      <li><strong>A monthly report</strong> — posts exported, and posts stopped before they went out.</li>
+    </ul>
+
+    <h3>Setup takes a day, and we do it</h3>
+    <p>
+      Send us your logo, your licensed brokerage name exactly as it appears on the license, your license
+      number and your agents' email addresses. We build the profile, invite the agents, and send you one
+      finished post in your own branding so you can see the real thing rather than a mockup.
+    </p>
+
+    <h2>Price</h2>
+    <table>
+      <tbody>
+        <tr><td>Setup, one time</td><td class="num">$299</td></tr>
+        <tr><td>Service, up to 10 agents</td><td class="num">$149 / month</td></tr>
+        <tr><td>Annual, paid up front</td><td class="num">$1,490 / year &mdash; two months free</td></tr>
+        <tr><td>Solo agent, no brokerage profile</td><td class="num">$19.99 / month</td></tr>
+      </tbody>
+    </table>
+    <p>
+      For context on the downside you are pricing against: Florida's standard advertising citation is
+      <strong>$1,000</strong>, and formal discipline runs to <strong>$5,000 per count</strong> alongside
+      suspension or revocation. We are not going to tell you this product prevents that &mdash; we will tell
+      you it stops the specific posts that fail the specific checks above.
+    </p>
+
+    <div class="box">
+      <strong>Full refund inside 14 days, no questions.</strong> Email us from the account address and say
+      you want it back. You do not owe us a reason. After that, cancel any time and access runs to the end of
+      the period you paid for. <a href="legal.html#refund">Refund policy in full</a>.
+    </div>
+
+    <h2>Questions we get asked</h2>
+
+    <h3>We already review our agents' posts.</h3>
+    <p>
+      Then you agree the risk is real &mdash; you are just paying for it with your own evenings. This runs the
+      same check in the second before export instead of the hour after the post is live.
+    </p>
+
+    <h3>Is this approved by TREC or the DRE?</h3>
+    <p>
+      No, and we will never claim it is. We check the specific disclosure rules we cite, in three states, and
+      we show you the rule text so you can judge it yourself.
+    </p>
+
+    <h3>What if our agents just ignore it?</h3>
+    <p>
+      That is the honest risk, and it is why setup includes their branding pre-loaded so there is no reason
+      to go elsewhere. If they have not used it in 14 days, take the refund.
+    </p>
+
+    <h3>Who is behind this?</h3>
+    <p>
+      One independent developer based in Saudi Arabia. Not a US company, not an agency, and not affiliated
+      with any brokerage, MLS or commission. That is on our <a href="legal.html#who">legal page</a> too,
+      and it is part of why the price is what it is.
+    </p>
+
+    <h3>What happens to our data?</h3>
+    <p>
+      Listing photos are never uploaded &mdash; posts are drawn in your browser. Card details never touch our
+      servers; Whop is the merchant of record. Everything else is in the
+      <a href="legal.html#privacy">privacy policy</a>.
+    </p>
+
+    <h3>Do you support our state?</h3>
+    <p>
+      Today: Texas, Florida and California. If you are elsewhere, tell us which state and we will say honestly
+      whether we can add it and when. We would rather turn you away than sell you a check we have not built.
+    </p>
+
+    <h2 id="start">Getting started</h2>
+    <p>
+      Email <a href="mailto:aqaridesign@gmail.com?subject=Brand%20Lock%20for%20my%20brokerage">aqaridesign@gmail.com</a>
+      with your brokerage name, your state and roughly how many agents post their own listings.
+    </p>
+    <p>
+      We will set up a profile with your real branding <strong>before you pay anything</strong>, send you a
+      finished post from one of your own live listings, and you decide from there. If it is not useful, say so
+      and that is the end of it &mdash; we will not chase you.
+    </p>
+    <div class="ctas">
+      <a class="cta" href="mailto:aqaridesign@gmail.com?subject=Brand%20Lock%20for%20my%20brokerage">Email us &rarr;</a>
+      <a class="cta ghost" href="app.html">Open the editor</a>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="./">Home</a>
+    <a href="app.html">Editor</a>
+    <a href="about.html">About</a>
+    <a href="legal.html">Privacy &amp; terms</a>
+    <a href="mailto:aqaridesign@gmail.com">Contact</a>
+    <p class="disclaimer">
+      Aqari Design is a design tool and does not provide legal advice. The compliance checks cover the
+      disclosure rules cited on this page and nothing more. Real estate advertising is regulated at the state,
+      MLS and brokerage level. Confirm that every post you publish meets the rules that apply to you.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
