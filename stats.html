@@ -7,7 +7,6 @@
 <title>لوحة إحصاءات — عقاري ديزاين</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
   @font-face{font-family:'TS'; src:url('fonts/thmanyahsans-Regular.woff2') format('woff2'); font-weight:400}
   @font-face{font-family:'TS'; src:url('fonts/thmanyahsans-Bold.woff2') format('woff2'); font-weight:700}
@@ -169,9 +168,10 @@
 
 <script>
 'use strict';
-const SUPABASE_URL = 'https://pjhafrhjmvyirrcmnrhc.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_IW43eGfG4ou5GixLpvr_6g_rKPe6Mpr';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* الإحصاءات تُقرأ من Cloudflare Worker بصلاحية إدارية ومفتاح.
+   لا تُقرأ من المتصفح مباشرة: قواعد Firestore تمنع قراءة الأحداث
+   تماماً، وإلا لاطّلع أي زائر على بيانات كل العملاء. */
+const STATS_ENDPOINT = 'https://aqari-bridge.noor-almr.workers.dev/stats';
 const $ = id => document.getElementById(id);
 let KEY = '';
 
@@ -276,7 +276,9 @@ function drawList(elId, arr){
 }
 
 async function load(){
-  const { data, error } = await sb.rpc('get_stats', { p_key: KEY });
+  const _r = await fetch(STATS_ENDPOINT + '?key=' + encodeURIComponent(KEY));
+  const data  = _r.ok ? await _r.json() : null;
+  const error = _r.ok ? null : { message: _r.status === 401 ? 'مفتاح غير صحيح' : 'HTTP ' + _r.status };
   if (error) return { error: error.message };
   return data;
 }

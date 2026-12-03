@@ -1,0 +1,87 @@
+rules_version = '2';
+
+/* ============================================================================
+   عقاري ديزاين — قواعد أمان Firestore (بديل RLS في Supabase)
+
+   مبدأ أساسي: هذه القواعد هي الحماية الفعلية، لا fb.js.
+   طبقة التوافق تحقن تصفية user_id لتصحيح السلوك، لكن أي شخص يستطيع فتح
+   الـconsole وتجاوزها. ما يمنعه فعلاً هو هذا الملف وحده.
+
+   وقاعدة الإغلاق الافتراضي في الأسفل مقصودة: أي مجموعة جديدة تُضاف لاحقاً
+   تكون مغلقة حتى تُفتح عمداً — لا مفتوحة حتى تُغلق.
+   ========================================================================= */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(id) {
+      return signedIn() && request.auth.uid == id;
+    }
+    function ownsPayload() {
+      return signedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    /* ─────────── الملف الشخصي: اسم الوسيط وجواله ─────────── */
+    match /profiles/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    /* ─────────── الاشتراك ───────────
+       يقرأه صاحبه فقط، ولا يكتبه عميل إطلاقاً.
+       الكتابة حصراً من ويبهوك Whop عبر Cloudflare Worker بصلاحية إدارية
+       (تتجاوز هذه القواعد). لو سُمح للعميل بالكتابة لمنح نفسه اشتراكاً
+       بسطر واحد في الـconsole. */
+    match /subscriptions/{uid} {
+      allow read:  if isOwner(uid);
+      allow write: if false;
+    }
+
+    /* ─────────── التصاميم المحفوظة ─────────── */
+    match /designs/{id} {
+      allow create: if ownsPayload();
+      allow read, update, delete: if signedIn()
+                                  && resource.data.user_id == request.auth.uid;
+    }
+
+    /* ─────────── سجل التحميلات (حدّ الباقة الشهري) ───────────
+       يُنشأ ويُقرأ فقط. لا تعديل ولا حذف: لو أمكن حذف الصفوف لمحا العميل
+       سجله وأعاد ضبط حصته الشهرية متى شاء. */
+    match /downloads/{id} {
+      allow create: if ownsPayload();
+      allow read:   if signedIn() && resource.data.user_id == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    /* ─────────── أحداث التتبّع ───────────
+       الإنشاء مفتوح للزائر المجهول — الزيارات تُسجَّل قبل وجود حساب.
+       لكن النوع محصور بقائمة بيضاء حتى لا يُحشى الجدول بأي شيء،
+       والقراءة ممنوعة تماماً: لوحة الإحصاءات تقرأ عبر الـWorker بصلاحية
+       إدارية ومفتاح، لا من المتصفح. */
+    match /events/{id} {
+      allow create: if request.resource.data.kind in [
+                         'visit', 'app_open', 'auth_open', 'signup',
+                         'pay_click', 'paywall', 'download', 'seen',
+                         'support_open', 'support_click'
+                       ]
+                    && request.resource.data.keys().hasOnly(
+                         ['kind', 'src', 'device', 'ref', 'user_id', 'created_at'])
+                    && (!('user_id' in request.resource.data)
+                        || request.resource.data.user_id == null
+                        || (signedIn() && request.resource.data.user_id == request.auth.uid));
+      allow read, update, delete: if false;
+    }
+
+    /* ─────────── سجل الويبهوك ───────────
+       يكتبه الـWorker بصلاحية إدارية فقط. لا شأن للمتصفح به. */
+    match /webhook_log/{id} {
+      allow read, write: if false;
+    }
+
+    /* ─────────── الإغلاق الافتراضي ─────────── */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

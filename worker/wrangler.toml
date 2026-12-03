@@ -1,0 +1,11 @@
+name = "aqari-bridge"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+# لا توضع أسرار هنا أبداً — هذا الملف عام على GitHub.
+# تُضبط بـwrangler secret put (انظر worker/README.md):
+#   WEBHOOK_KEY · STATS_KEY · FIREBASE_PROJECT_ID
+#   FIREBASE_CLIENT_EMAIL · FIREBASE_PRIVATE_KEY
+
+[observability]
+enabled = true

@@ -70,7 +70,18 @@
 }
 </script>
 <!-- الأسئلة الشائعة المنظّمة (FAQPage) موجودة في صفحة الهبوط / وفي about.html -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js"></script>
+<script>window.FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyBAZvEaFWciQalfcsSfakPXJIkN88Sb-II",
+  "authDomain": "aqari-design.firebaseapp.com",
+  "projectId": "aqari-design",
+  "storageBucket": "aqari-design.firebasestorage.app",
+  "messagingSenderId": "870692344190",
+  "appId": "1:870692344190:web:eeb52ab0adce0c3ce4a32f"
+};</script>
+<script src="fb.js"></script>
 <style>
   /* ===== خط ثمانية ===== */
   @font-face{font-family:'ThmanyahSans'; src:url('fonts/thmanyahsans-Light.woff2') format('woff2'); font-weight:300; font-display:swap}
@@ -1978,14 +1989,14 @@ if (document.fonts){
   setTimeout(render, 1000);
 }
 
-/* ==================== الحفظ السحابي: Supabase ==================== */
-/* بعد إنشاء مشروعك في supabase.com ضع القيمتين من Settings → API هنا: */
-const SUPABASE_URL = 'https://pjhafrhjmvyirrcmnrhc.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_IW43eGfG4ou5GixLpvr_6g_rKPe6Mpr';
+/* ==================== الحفظ السحابي: Firebase ====================
+   انتقل المشروع من Supabase إلى Firebase بعد أن حذف Supabase المشروع
+   المجاني لخموله. خطة Firebase المجانية لا توقف المشروع ولا تحذفه.
 
-const cloudConfigured = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 40;
-const sb = (cloudConfigured && window.supabase)
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+   sb هنا ليست Supabase بل طبقة التوافق في fb.js — أُبقي الاسم عمداً
+   كي لا تُمسّ الخمسون موضعاً التي تستدعيها في ملفَي المحرّر. */
+const cloudConfigured = !!window.sb;
+const sb = window.sb || null;
 let user = null;
 let authMode = 'login';
 

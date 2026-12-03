@@ -15,11 +15,11 @@ Home: https://aqaridesign.com/en/
 
 ## What it does
 
-- **Smart Paste (the standout feature):** paste the raw text of a listing — an MLS remark, an email blast, a social caption — and every field fills itself: price, beds, baths, square footage, property type, status, city, agent name, phone, MLS number and licence number. It reads ordinary agent shorthand such as `3bd/2.5ba`, `$875,000`, `2,450 sqft`, `Lot: 0.5 acres` and `MLS# A1234567`, and it tells rent apart from sale price.
+- **Smart Paste (the standout feature):** paste the raw text of a listing — an MLS remark, an email blast, a social caption — and every field fills itself: price, beds, baths, square footage, property type, status, city, agent name, phone, MLS number and license number. It reads ordinary agent shorthand such as `3bd/2.5ba`, `$875,000`, `2,450 sqft`, `Lot: 0.5 acres` and `MLS# A1234567`, and it tells rent apart from sale price.
 - **Six listing-post templates** built for property photography: Modern, Luxury, Clean, Card, Gallery, Strip.
 - **Three sizes:** feed 1080×1080, portrait 1080×1350, story 1080×1920.
-- **US compliance fields:** brokerage name, licence number, and an Equal Housing Opportunity mark. When any of these is filled in, a compliance strip is drawn along the bottom edge and the artwork above it is resized so nothing is covered.
-- **Your brand:** upload your brokerage logo, set your brand colour, and show the agent name and phone on the design.
+- **US compliance fields:** brokerage name, license number, and an Equal Housing Opportunity mark. When any of these is filled in, a compliance strip is drawn along the bottom edge and the artwork above it is resized so nothing is covered.
+- **Your brand:** upload your brokerage logo, set your brand color, and show the agent name and phone on the design.
 - **Cloud saving:** save designs to your account and reopen them on any device.
 - **Export:** full-resolution PNG or JPG, ready to post.
 
@@ -40,10 +40,10 @@ Listing agents, buyer agents, real estate teams and small brokerages in the Unit
 A browser-based tool that turns listing details and a photo into a branded social post for Instagram or Facebook in under a minute. It runs on desktop and mobile with nothing to install.
 
 **How is it different from Canva or a general design tool?**
-It is built specifically for real estate. Listings are entered in real fields — status, property type, price, beds, baths, square footage — not free-form text boxes, so every post comes out consistent. Smart Paste fills those fields from raw listing text automatically, and brokerage name, licence number and the Equal Housing Opportunity mark are first-class fields rather than something you remember to type. A general design tool does not know what a licence number is.
+It is built specifically for real estate. Listings are entered in real fields — status, property type, price, beds, baths, square footage — not free-form text boxes, so every post comes out consistent. Smart Paste fills those fields from raw listing text automatically, and brokerage name, license number and the Equal Housing Opportunity mark are first-class fields rather than something you remember to type. A general design tool does not know what a license number is.
 
-**Does it handle Fair Housing and licence disclosure?**
-There are dedicated fields for brokerage name and licence number plus an optional Equal Housing Opportunity mark, drawn on all six templates in all three sizes. Aqari Design does not provide legal advice and does not verify that a given post satisfies your state, MLS or brokerage rules — that remains the agent's responsibility.
+**Does it handle Fair Housing and license disclosure?**
+There are dedicated fields for brokerage name and license number plus an optional Equal Housing Opportunity mark, drawn on all six templates in all three sizes. Aqari Design does not provide legal advice and does not verify that a given post satisfies your state, MLS or brokerage rules — that remains the agent's responsibility.
 
 **How much does it cost?**
 19.99 US dollars per month for downloading and cloud saving, including 30 designs per month. Designing and previewing are free with no account.
@@ -119,4 +119,4 @@ Designs render entirely in your browser. If you save a design to your account, t
 
 - Both editions share one plan at **$19.99/month** (USD), billed through Whop. There is no separate SAR price.
 - Smart Paste has two independent parsers, one for English listing text and one for Arabic listing text.
-- The US compliance fields (brokerage, licence, Equal Housing Opportunity) exist only in the English edition.
+- The US compliance fields (brokerage, license, Equal Housing Opportunity) exist only in the English edition.

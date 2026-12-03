@@ -764,8 +764,7 @@
 
 /* ==================== تتبّع الزيارة (بدون مكتبات) ==================== */
 (function(){
-  var URL_ = 'https://pjhafrhjmvyirrcmnrhc.supabase.co/rest/v1/events';
-  var KEY_ = 'sb_publishable_IW43eGfG4ou5GixLpvr_6g_rKPe6Mpr';
+  var URL_ = 'https://firestore.googleapis.com/v1/projects/aqari-design/databases/(default)/documents/events?key=AIzaSyBAZvEaFWciQalfcsSfakPXJIkN88Sb-II';
   try {
     /* زيارات المالك والتطوير لا تُحتسب:
        افتح الموقع مرة بـ ?internal=1 على كل جهاز تستخدمه، فتُوسم زياراتك
@@ -789,13 +788,14 @@
     }
     fetch(URL_, {
       method: 'POST',
-      headers: {
-        'apikey': KEY_,
-        'Authorization': 'Bearer ' + KEY_,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify({ kind: 'visit', src: src.slice(0,30), device: device, ref: ref.slice(0,40) })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: {
+        kind:   { stringValue: 'visit' },
+        src:    { stringValue: src.slice(0,30) },
+        device: { stringValue: device },
+        ref:    { stringValue: ref.slice(0,40) },
+        created_at: { timestampValue: new Date().toISOString() }
+      } })
     }).catch(function(){});
   } catch(e){}
 })();

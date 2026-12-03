@@ -57,7 +57,18 @@
   ]
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js"></script>
+<script>window.FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyBAZvEaFWciQalfcsSfakPXJIkN88Sb-II",
+  "authDomain": "aqari-design.firebaseapp.com",
+  "projectId": "aqari-design",
+  "storageBucket": "aqari-design.firebasestorage.app",
+  "messagingSenderId": "870692344190",
+  "appId": "1:870692344190:web:eeb52ab0adce0c3ce4a32f"
+};</script>
+<script src="../fb.js"></script>
 <style>
   /* ===== خط ثمانية ===== */
                 
@@ -788,7 +799,7 @@ function getData(){
    Paste an MLS blurb, an email or a social caption and the fields fill in.
 
    Order is deliberate and load-bearing:
-     1. Pull MLS / licence numbers out and blank them, so their digits can
+     1. Pull MLS / license numbers out and blank them, so their digits can
         never be read as a phone number (this bit me once already).
      2. Pull the phone and blank it, so its digits can never be read as a price.
      3. Strip lot acreage before measuring living area.
@@ -816,11 +827,11 @@ function smartFill(){
      The parser only ever wrote the fields it managed to find, so whatever
      it missed silently kept the PREVIOUS paste's value. Paste one agent's
      listing, then a second brokerage's, and the post came out carrying
-     agent A's name, phone and licence under brokerage B — a mixed-identity
+     agent A's name, phone and license under brokerage B — a mixed-identity
      advertisement, which is a worse violation than a missing disclosure.
 
      Listing details always reset: they describe this property and nothing
-     carries over. Identity details (agent, phone, brokerage, licence) are
+     carries over. Identity details (agent, phone, brokerage, license) are
      usually the user's OWN and should survive paste after paste — so they
      are cleared only when the pasted text carries identity of its own,
      which is exactly the case that produced the bug. */
@@ -830,7 +841,7 @@ function smartFill(){
   if ($('ptype')) $('ptype').selectedIndex = 0;
 
   var IDENTITY_SIGNAL = new RegExp(
-      '(?:DRE|BRE|TREC|Lic(?:ense)?)\\s*#?\\s*:?\\s*[A-Z]?\\d{5}'      // a licence number
+      '(?:DRE|BRE|TREC|Lic(?:ense)?)\\s*#?\\s*:?\\s*[A-Z]?\\d{5}'      // a license number
     + '|\\b(?:Realty|Real\\s*Estate|Properties|Realtors|Brokerage|Group)\\b' // a firm name
     + '|\\bREALTORS?\\b|\\bBroker\\b'                                    // a title
     + '|[Ll]isted\\s*by|[Pp]resented\\s*by|[Oo]ffered\\s*by|[Mm]arketed\\s*by' // an attribution
@@ -850,7 +861,7 @@ function smartFill(){
   if (mlsM){ infos.push('MLS# ' + mlsM[1]); work = work.replace(mlsM[0], ' '); }
 
   /* TREC added for Texas, and the digit ceiling raised from 10 to 14: a
-     longer number used to be truncated SILENTLY, which puts a wrong licence
+     longer number used to be truncated SILENTLY, which puts a wrong license
      on the post — worse than an empty field, and a violation in itself. */
   var licM = work.match(/(?:DRE|BRE|TREC|Lic(?:ense)?)\s*#?\s*:?\s*([A-Z]{0,2}\d{5,14})/i);
   if (licM){
@@ -986,7 +997,7 @@ function smartFill(){
   var LOOKS_LIKE_CONTACT = /\b(?:Realty|Real\s*Estate|Properties|Realtors|Brokerage|Group)\b|(?:DRE|BRE|TREC|Lic)\s*#?\s*\d|(?:\+?1[\s.\-]?)?\(?[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}/i;
   if (!agent){
     // A bare "Jordan Reyes" on its own line, directly above or below the
-    // brokerage / licence / phone block. Guarded twice so a headline like
+    // brokerage / license / phone block. Guarded twice so a headline like
     // "Stunning Family Home" cannot be mistaken for a person.
     for (var c2 = 0; c2 < lines.length && !agent; c2++){
       var L2 = lines[c2];
@@ -1842,7 +1853,7 @@ const templates = { modern: tplModern, luxury: tplLuxury, clean: tplClean, card:
 
 /* ---------- US advertising compliance strip ----------
    Painted after the template so it appears on all six.
-   Only drawn when the agent fills in a brokerage, a licence, or ticks EHO. */
+   Only drawn when the agent fills in a brokerage, a license, or ticks EHO. */
 function drawEhoMark(c, x, cy, sz){
   var h = sz, w = sz * 1.05, top = cy - h/2;
   c.save();
@@ -1978,7 +1989,7 @@ var US_STATE_RULES = {
         note:'DRE numbers are 8 digits. Type it exactly, zeros included.',
         test:function(v){ return !v.lic || /^\d{8}$/.test(v.lic.replace(/\s/g,'')); } },
       { id:'bro',  label:"Employing brokerage's exact approved name appears",
-        note:'Must match the name on the brokerage licence.',
+        note:'Must match the name on the brokerage license.',
         test:function(v){ return !!v.bro; } }
     ]
   }
@@ -2369,14 +2380,14 @@ if (document.fonts){
   setTimeout(render, 1000);
 }
 
-/* ==================== الحفظ السحابي: Supabase ==================== */
-/* بعد إنشاء مشروعك في supabase.com ضع القيمتين من Settings → API هنا: */
-const SUPABASE_URL = 'https://pjhafrhjmvyirrcmnrhc.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_IW43eGfG4ou5GixLpvr_6g_rKPe6Mpr';
+/* ==================== الحفظ السحابي: Firebase ====================
+   انتقل المشروع من Supabase إلى Firebase بعد أن حذف Supabase المشروع
+   المجاني لخموله. خطة Firebase المجانية لا توقف المشروع ولا تحذفه.
 
-const cloudConfigured = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 40;
-const sb = (cloudConfigured && window.supabase)
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+   sb هنا ليست Supabase بل طبقة التوافق في fb.js — أُبقي الاسم عمداً
+   كي لا تُمسّ الخمسون موضعاً التي تستدعيها في ملفَي المحرّر. */
+const cloudConfigured = !!window.sb;
+const sb = window.sb || null;
 let user = null;
 let authMode = 'login';
 

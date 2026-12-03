@@ -411,7 +411,7 @@ Lone Star Realty</div>
     <p class="center" style="color:var(--muted);font-size:13.5px;margin-top:26px;max-width:660px;margin-left:auto;margin-right:auto">
       Handles the shorthand agents actually write: <b style="color:var(--text)">4bd/2.5ba</b>,
       <b style="color:var(--text)">$1.2M</b>, <b style="color:var(--text)">2,450 SF</b>,
-      MLS and licence numbers, and phone numbers in any format &mdash; without mistaking a licence number for a phone.
+      MLS and license numbers, and phone numbers in any format &mdash; without mistaking a license number for a phone.
     </p>
   </div>
 </section>
@@ -458,7 +458,7 @@ Lone Star Realty</div>
       <div class="fcard hl">
         <div class="ic">✨</div>
         <h3>Smart Paste</h3>
-        <p>Paste the raw listing text and it reads it: status, type, price, beds, baths, square footage, MLS number, your name, brokerage and licence — all filled in for you.</p>
+        <p>Paste the raw listing text and it reads it: status, type, price, beds, baths, square footage, MLS number, your name, brokerage and license — all filled in for you.</p>
       </div>
       <div class="fcard">
         <div class="ic">🏷️</div>
@@ -595,7 +595,7 @@ Lone Star Realty</div>
       </details>
       <details>
         <summary>How does Smart Paste work?</summary>
-        <p>Copy the listing text from the MLS, an email or a caption and paste it into the editor. It reads the status, property type, price, beds, baths, square footage, MLS number, your name, brokerage and licence number, and fills the fields in. It understands the shorthand agents actually write &mdash; 4bd/2.5ba, $1.2M, 2,450 SF &mdash; and it will not mistake a licence number for a phone number. Anything it gets wrong you can edit in one click.</p>
+        <p>Copy the listing text from the MLS, an email or a caption and paste it into the editor. It reads the status, property type, price, beds, baths, square footage, MLS number, your name, brokerage and license number, and fills the fields in. It understands the shorthand agents actually write &mdash; 4bd/2.5ba, $1.2M, 2,450 SF &mdash; and it will not mistake a license number for a phone number. Anything it gets wrong you can edit in one click.</p>
       </details>
       <details>
         <summary>Do I need to install anything?</summary>
@@ -681,8 +681,7 @@ Lone Star Realty</div>
 
 /* Visit tracking — no library, tagged as the English funnel */
 (function(){
-  var U = 'https://pjhafrhjmvyirrcmnrhc.supabase.co/rest/v1/events';
-  var K = 'sb_publishable_IW43eGfG4ou5GixLpvr_6g_rKPe6Mpr';
+  var U = 'https://firestore.googleapis.com/v1/projects/aqari-design/databases/(default)/documents/events?key=AIzaSyBAZvEaFWciQalfcsSfakPXJIkN88Sb-II';
   try {
     /* زيارات المالك والتطوير لا تُحتسب:
        افتح الموقع مرة بـ ?internal=1 على كل جهاز تستخدمه، فتُوسم زياراتك
@@ -706,8 +705,14 @@ Lone Star Realty</div>
     }
     fetch(U, {
       method: 'POST',
-      headers: { 'apikey': K, 'Authorization': 'Bearer ' + K, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ kind: 'visit', src: src.slice(0,30), device: device, ref: ref.slice(0,40) })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: {
+        kind:   { stringValue: 'visit' },
+        src:    { stringValue: src.slice(0,30) },
+        device: { stringValue: device },
+        ref:    { stringValue: ref.slice(0,40) },
+        created_at: { timestampValue: new Date().toISOString() }
+      } })
     }).catch(function(){});
   } catch(e){}
 })();

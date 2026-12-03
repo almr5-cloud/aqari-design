@@ -24,6 +24,17 @@ after-design.png
 
 # ذاكرة Cloudflare Wrangler المؤقتة (تحتوي معرّف الحساب والبريد — لا تُرفع لمستودع عام)
 .wrangler/
+worker/.wrangler/
+worker/node_modules/
+.dev.vars
+
+# 🔒 مفاتيح حساب خدمة Firebase — سرّ مطلق.
+# من يملك هذا الملف يملك قاعدة البيانات كاملة متجاوزاً كل قواعد الأمان.
+# المستودع عام: لو دخل مرة بقي في تاريخ Git إلى الأبد.
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*-firebase-adminsdk-*
+firebase-config.json
 
 # ملفات عمل توليد صور العرض (تبقى محلياً)
 _before.html
@@ -75,3 +86,7 @@ docs/
 
 # ملف أسرار محلي — لا يُرفع أبداً
 .secrets.env
+
+# سجلّات Firebase CLI المؤقتة
+firebase-debug.log
+*-debug.log
