@@ -816,6 +816,16 @@ function usMoney(numStr, unit){
   return Math.round(n);
 }
 
+/* Word-aware trim. A bare slice(0,40) cut mid-word, so the published post
+   carried a broken word. Fall back to a hard cut only if the last space is
+   so early that trimming to it would swallow most of the text. */
+function cutWords(s, n){
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  var cut = s.slice(0, n), sp = cut.lastIndexOf(' ');
+  return (sp > n * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s,\-–—]+$/, '').trim();
+}
+
 function smartFill(){
   var raw = $('smartText').value || '';
   if (!raw.trim()){ $('smartMsg').textContent = 'Paste the listing text first'; return; }
@@ -960,11 +970,11 @@ function smartFill(){
   var locM = work.match(new RegExp('([A-Z][A-Za-z.\\-]+(?:\\s+[A-Z][A-Za-z.\\-]+){0,2}),\\s*(' + ST + ')\\b'))
           || work.match(new RegExp('\\b([A-Z][a-z]{3,}(?:\\s+[A-Z][a-z]+)?)\\s+(' + ST + ')\\b(?![a-z])'));
   if (locM){
-    $('loc').value = (locM[1] + ', ' + locM[2]).slice(0, 40);
+    $('loc').value = cutWords(locM[1] + ', ' + locM[2], 40);
     filled.push('location');
   } else {
     var addr = work.match(/\d{2,6}\s+[A-Z][A-Za-z]*\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Ct|Court|Way|Pl|Place|Ter|Cir|Circle)\b\.?/i);
-    if (addr){ $('loc').value = addr[0].slice(0, 40); filled.push('location'); }
+    if (addr){ $('loc').value = cutWords(addr[0], 40); filled.push('location'); }
   }
 
   /* ---- 9. Agent. Case-sensitive on the NAME (an /i flag would let "at"
@@ -1009,7 +1019,7 @@ function smartFill(){
     }
   }
   if (agent){
-    $('agent').value = agent.trim().slice(0, 35);
+    $('agent').value = cutWords(agent, 35);
     filled.push('agent');
     work = work.replace(agent, ' | ');
   }
@@ -1105,7 +1115,7 @@ function smartFill(){
       }
     }
   }
-  if (head){ $('title').value = head.slice(0, 40); filled.push('headline'); }
+  if (head){ $('title').value = cutWords(head, 40); filled.push('headline'); }
 
   render();
   $('smartMsg').textContent = filled.length
@@ -2295,6 +2305,17 @@ function deliverImage(blob, name){
 }
 
 function download(type){
+  /* With no photo the canvas itself carries "Upload a property photo from the
+     panel", and the canvas is what gets exported — the customer received a
+     listing post with our own instructions printed across it, and it counted
+     against the monthly quota. Checked before the paywall on purpose: never
+     push someone to pay and only then tell them the design is incomplete. */
+  if (!state.img){
+    $('cloudMsg').textContent = '📷 Upload the property photo first — without it the post exports with an empty background.';
+    const up = $('drop');
+    if (up) up.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   if (!requirePro('Downloading designs')) return;
 
   /* Brand Lock. Exporting a post that fails the disclosure checks for the state

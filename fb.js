@@ -168,7 +168,11 @@
     /* ───── قراءة مستند واحد بمعرّف المستخدم (profiles / subscriptions) ───── */
     if (DOC_PER_USER[t]) {
       var key = this.filters.filter(function (f) { return f[0] === 'id' || f[0] === 'user_id'; })[0];
-      var docId = key ? key[1] : u;
+      /* ⚠️ المرشِّح مُخزَّن [حقل, عامل, قيمة] — فـ key[1] هو '==' لا المعرّف.
+         كان الناتج قراءة `subscriptions/==` فترفضها القواعد، فلا يُقرأ
+         اشتراك أحد أبداً، فـ isPro() صفر دائماً: **من يدفع لا يُفتح له
+         المنتج**. وينطبق ذلك على `profiles` فلا يعود اسم المكتب المحفوظ. */
+      var docId = key ? key[2] : u;
       if (!docId) return Promise.resolve({ data: null, error: null, count: null });
       return db.collection(t).doc(docId).get().then(function (s) {
         var row = rowOf(s);

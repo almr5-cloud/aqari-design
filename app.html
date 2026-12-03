@@ -744,6 +744,30 @@ function arNum(w){
   return AR_NUMS[w] || 0;
 }
 
+/* قصّ يحترم حدود الكلمات. `slice(0,40)` المجرّدة كانت تقطع في منتصف
+   الكلمة («…حي الملقا الريا») فيُنشر الإعلان بكلمة مبتورة.
+   نرجع إلى آخر مسافة، إلا أن يبتلع ذلك أكثر من نصف النص. */
+function cutWords(s, n){
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n);
+  const sp  = cut.lastIndexOf(' ');
+  return (sp > n * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s،,\-–—]+$/, '').trim();
+}
+
+/* لتضمين نصّ مُلتقط داخل RegExp بأمان */
+function reEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+/* هل اسم الوسيط/الجوال الحاليان جاءا من لصقة؟ (لا من يد المستخدم ولا من ملفه)
+   يحدّد أيّهما يُمسح عند اللصقة التالية — انظر التعليق عند HAS_IDENTITY. */
+let identityFromPaste = false;
+document.addEventListener('DOMContentLoaded', function(){
+  ['agent','phone'].forEach(function(id){
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', function(){ identityFromPaste = false; });
+  });
+});
+
 function smartFill(){
   const raw = $('smartText').value;
   if (!raw.trim()){ $('smartMsg').textContent = 'الصق نص الإعلان أولاً'; return; }
@@ -770,7 +794,13 @@ function smartFill(){
   /* بلا \b — حدود الكلمات في JavaScript مبنية على [A-Za-z0-9_]، والحروف
      العربية ليست منها، فـ\b قبل حرف عربي لا يتحقق أبداً ويُبطل النمط بصمت. */
   const HAS_IDENTITY = /(?:\+?966|00966)?\s*0?5\d[\s\-]?\d{3}[\s\-]?\d{4}|مكتب|عقاري|عقارات|الوسيط|المسوّ?ق|للتواصل|للاستفسار/;
-  if (HAS_IDENTITY.test(clean)){
+  /* ⚠️ كان المسح مشروطاً بوجود هوية في النص الجديد وحده. فإعلان بلا سطر
+     تواصل كان **يرث مكتب اللصقة السابقة وجوالها** — أي إعلان مضلّل باسم
+     مكتب لا يملك العقار. وهو نفس عطل أغسطس، أُغلق نصفه فقط.
+     المسح الكامل خطأ أيضاً: من كتب هويته بيده يريدها أن تبقى.
+     فنميّز المصدر: ما جاء من لصقة يُمسح، وما كتبه المستخدم أو جاء من
+     ملفه المحفوظ يبقى. */
+  if (HAS_IDENTITY.test(clean) || identityFromPaste){
     ['agent','phone'].forEach(id => { if ($(id)) $(id).value = ''; });
   }
 
@@ -806,23 +836,33 @@ function smartFill(){
   const locM = clean.match(new RegExp('((?:حي|مخطط|ضاحية|ضاحيه|شارع|طريق|مجمع)\\s+[^\\n,،|]{2,28})'));
   const cityM = clean.match(new RegExp('(' + CITIES + ')'));
   if (locM && cityM){
-    locVal = (cityM[1] + ' — ' + locM[1].trim()).replace(/\s+/g, ' ');
+    /* ⚠️ `locM` جشع حتى 28 حرفاً فيبتلع اسم المدينة: «بحي الملقا الرياض»
+       كان ينتج «الرياض — حي الملقا الرياض». نزيل المدينة من الحي أولاً. */
+    let dist = locM[1].trim()
+      .replace(new RegExp('\\s*(?:' + CITIES + ')\\s*', 'g'), ' ')
+      .replace(/\s+/g, ' ').replace(/[\s،,\-–—]+$/, '').trim();
+    if (dist.length < 3) dist = locM[1].trim();          // الحي نفسه اسم مدينة
+    locVal = (cityM[1] + ' — ' + dist).replace(/\s+/g, ' ');
   } else if (locM){
     locVal = locM[1].trim().replace(/\s+/g, ' ');
   } else if (cityM){
     locVal = cityM[1];
   }
-  if (locVal){ $('loc').value = locVal.slice(0, 40); filled.push('الموقع'); }
+  if (locVal){ $('loc').value = cutWords(locVal, 40); filled.push('الموقع'); }
 
   // العنوان: أول سطر يذكر نوع العقار (بعد إزالة الموقع منه)
   const typeWords = /فيلا|فله|شقه|شقة|دوبلكس|دبلكس|ارض|أرض|عمارة|عماره|استراحة|استراحه|شاليه|مزرعة|مزرعه|محل|مكتب|دور/;
   const titleLine = lines.find(l => typeWords.test(l));
   if (titleLine){
     let t = titleLine;
-    if (locVal) t = t.replace(locVal, '');
+    /* `locVal` مُركَّب («الرياض — حي الملقا») فلا يظهر حرفياً في السطر،
+       فكان حذفه يفشل بصمت ويبقى العنوان طويلاً ثم يُقصّ في منتصف كلمة.
+       نحذف الحيّ والمدينة كما وردا فعلاً، ومعهما حرف الجرّ الملتصق. */
+    if (locM)  t = t.replace(new RegExp('(?:\\s*(?:في|ب))?\\s*' + reEsc(locM[1]),  'g'), ' ');
+    if (cityM) t = t.replace(new RegExp('(?:\\s*(?:في|ب))?\\s*' + reEsc(cityM[1]), 'g'), ' ');
     t = t.replace(/[-–—]\s*$/, '').replace(/\s+/g, ' ').trim();
     if (t.length < 8) t = titleLine.replace(/\s+/g, ' ').trim();
-    $('title').value = t.slice(0, 40);
+    $('title').value = cutWords(t, 40);
     filled.push('العنوان');
   }
 
@@ -850,10 +890,24 @@ function smartFill(){
   if (beds){ $('beds').value = beds; filled.push('غرف النوم (' + beds + ')'); }
   if (baths){ $('baths').value = baths; filled.push('دورات المياه (' + baths + ')'); }
 
+  /* ⚠️ السعر المركّب أولاً: «٢ مليون و٥٠٠ ألف» كان يُقرأ 2,000,000 —
+     أي نصف مليون ريال تسقط من إعلان منشور باسم الوسيط. وهو نفس المثال
+     المعروض في الصفحة الرئيسية، فكنّا نَعِد بنتيجة لا ينتجها المنتج. */
+  const compM = clean.match(/([\d.,]+)\s*مليون\s*و\s*([\d.,]+)\s*(?:ألف|الف|ك|k)?/i);
+  if (compM){
+    const big = parseFloat(compM[1].replace(/,/g, '')) * 1000000;
+    let rest  = parseFloat(compM[2].replace(/,/g, ''));
+    if (rest < 1000) rest *= 1000;          // «و٥٠٠» تعني ٥٠٠ ألف
+    if (big){ $('price').value = Math.round(big + rest); filled.push('السعر'); }
+  }
+
   // السعر — السعر/سعر/بسعر/مطلوب/على السوم + الف/ألف/ك/مليون
-  let priceM = clean.match(/(?:السعر|سعر|بسعر|المطلوب|مطلوب|السوم)\s*:?\s*([\d.,]+)\s*(ألف|الف|مليون|ك|k)?/i);
+  let priceM = null;
+  if (!compM){                 // الاحتياطيات تدهس القيمة المركّبة لو تُركت تعمل
+  priceM = clean.match(/(?:السعر|سعر|بسعر|المطلوب|مطلوب|السوم)\s*:?\s*([\d.,]+)\s*(ألف|الف|مليون|ك|k)?/i);
   if (!priceM) priceM = clean.match(/([\d.,]+)\s*(ألف|الف|مليون|ك|k)\s*(?:ريال|ر\.س)?/i);
   if (!priceM) priceM = clean.match(/([\d.,]+)\s*(?:ريال|ر\.س|sar)/i);
+  }
   if (priceM){
     let n = parseFloat(priceM[1].replace(/,/g, ''));
     const unit = (priceM[2] || '').toLowerCase();
@@ -918,10 +972,28 @@ function smartFill(){
     if (abu) agent = abu.trim();
   }
   if (!agent){
-    const off = clean.match(/((?:مكتب|شركة|مؤسسة)\s+[^\n،,|]{2,28})/);
+    /* ⚠️ كان صنف الأحرف يسمح بالأرقام فيلتقط «مكتب سكن للعقارات 0558774440»
+       — فيُطبع الجوال مرتين على التصميم، مرة في خانته ومرة داخل اسم المكتب. */
+    const off = clean.match(/((?:مكتب|شركة|مؤسسة)\s+[^\n،,|\d]{2,28})/);
     if (off) agent = off[1];
   }
-  if (agent){ $('agent').value = agent.trim().slice(0, 35); filled.push('اسم الوسيط'); }
+  /* ⚠️ أكثر صيغة سعودية شيوعاً كانت تفشل: «للتواصل ابو محمد 0533…».
+     كان شرط «أبو» أن يبدأ بها السطر، ولا تغطّي «للتواصل/للاستفسار» أصلاً.
+     فيخرج الإعلان بلا اسم وسيط — وهو ما نَعِد به في الصفحة الرئيسية. */
+  const BAD_AGENT = /^(?:على|عن|مع|الرقم|رقم|الجوال|جوال|الهاتف|هاتف|واتس|واتساب|الواتس|الاتصال|التواصل|ا?لمزيد)\b/;
+  if (!agent){
+    am = clean.match(/(?:للتواصل|للاستفسار|للتفاصيل|التواصل|الاتصال|واتساب|واتس)\s*(?:مع|على|:|-|–)?\s*([^\n\d،,|]{3,30})/);
+    if (am && !BAD_AGENT.test(am[1].trim())) agent = am[1];
+  }
+  if (!agent){
+    am = clean.match(/((?:أبو|ابو|أم|ام)\s+[^\s\d،,|]{2,15})/);
+    if (am) agent = am[1];
+  }
+  if (agent){ $('agent').value = cutWords(agent, 35); filled.push('اسم الوسيط'); }
+
+  /* ما وُضع في خانتَي الهوية الآن مصدره هذه اللصقة — فيُمسح عند التالية
+     إن لم تحمل هويتها. وإن لم تعطِ هذه اللصقة هوية، فما بقي ليس منها. */
+  identityFromPaste = !!(agent || phone);
 
   render();
   $('smartMsg').textContent = filled.length > 1
@@ -1922,7 +1994,17 @@ function deliverImage(blob, name){
 }
 
 function download(type){
-  if (!requirePro('تحميل أكثر من تصميم')) return;
+  /* ⚠️ بلا صورة تُرسم على اللوحة عبارة «ارفع صورة العقار…» — واللوحة نفسها
+     هي ما يُصدَّر، فكان العميل يحصل على إعلان مطبوع عليه تعليماتُنا،
+     ويُخصم من رصيده الشهري. الفحص قبل بوابة الدفع عمداً: لا ندفعه للدفع
+     ثم نخبره أن تصميمه ناقص. */
+  if (!state.img){
+    $('cloudMsg').textContent = '📷 ارفع صورة العقار أولاً — بدونها ينزل الإعلان بخلفية فارغة';
+    const up = $('drop');
+    if (up) up.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (!requirePro('تحميل التصميم')) return;
   if (sb && user && isPro() && downloadsCount >= PRO_MONTHLY_DOWNLOADS){
     $('cloudMsg').textContent = '⛔ استهلكت حد باقتك الشهري (' + PRO_MONTHLY_DOWNLOADS + ' تصميماً) — يتجدد تلقائياً مطلع الشهر القادم';
     $('planBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2416,6 +2498,8 @@ async function afterLogin(){
   if (p){
     if (p.agent_name) $('agent').value = p.agent_name;
     if (p.phone) $('phone').value = p.phone;
+    /* هوية المستخدم المحفوظة — ليست من لصقة، فلا تُمسح عند اللصقة التالية. */
+    if (p.agent_name || p.phone) identityFromPaste = false;
     render();
   }
   loadDesigns();
