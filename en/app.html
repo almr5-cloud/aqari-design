@@ -2426,6 +2426,10 @@ function track(kind){
     } catch (e) {}
     var _isInternal = false;
     try { _isInternal = localStorage.getItem('aq_internal') === '1'; } catch (e) {}
+    /* التطوير المحلي داخلي بالبداهة. بلا هذا السطر كانت كل جلسة تطوير
+       وكل فحص محلي يُحسب زيارة حقيقية، فتُبنى القرارات على أرقام ملوّثة. */
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+        || location.protocol === 'file:') _isInternal = true;
 
     const src = _isInternal ? 'internal' : (new URLSearchParams(location.search).get('src') || 'en');
     const device = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'جوال' : 'كمبيوتر';
@@ -2648,6 +2652,12 @@ function cloudUI(){
 
 function openAuth(){
   $('authMsg').className = 'msg'; $('authMsg').textContent = '';
+  /* First-time visitors open on "Sign up", not "Log in". The old default
+     sent a brand-new visitor to a login form that could only fail — friction
+     at the most sensitive point in the funnel. Returning devices keep login. */
+  var seen = false;
+  try { seen = localStorage.getItem('aq_seen_auth') === '1'; } catch (e) {}
+  setAuthMode(seen ? 'login' : 'signup');
   $('authModal').classList.add('open');
   track('auth_open');
 }
@@ -2747,6 +2757,8 @@ $('btnForgot').onclick = async () => {
     return;
   }
   msg.className = 'msg'; msg.textContent = 'One moment…';
+  /* هذا الجهاز صار له حساب — فافتح له «دخول» في المرات القادمة. */
+  try { localStorage.setItem('aq_seen_auth', '1'); } catch (e) {}
   try{
     const opts = /^https?:/.test(location.origin)
       ? { redirectTo: location.origin + location.pathname } : undefined;

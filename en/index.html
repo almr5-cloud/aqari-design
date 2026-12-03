@@ -693,6 +693,10 @@ Lone Star Realty</div>
     } catch (e) {}
     var _isInternal = false;
     try { _isInternal = localStorage.getItem('aq_internal') === '1'; } catch (e) {}
+    /* التطوير المحلي داخلي بالبداهة. بلا هذا السطر كانت كل جلسة تطوير
+       وكل فحص محلي يُحسب زيارة حقيقية، فتُبنى القرارات على أرقام ملوّثة. */
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+        || location.protocol === 'file:') _isInternal = true;
 
     var src = _isInternal ? 'internal' : (new URLSearchParams(location.search).get('src') || 'en');
     var device = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'جوال' : 'كمبيوتر';
