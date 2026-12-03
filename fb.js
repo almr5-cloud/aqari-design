@@ -67,16 +67,24 @@
   /* المجموعات التي يجب أن تُصفّى بالمستخدم دائماً — بديل RLS */
   var OWNED = { designs: true, downloads: true };
 
+  /* يحوّل Timestamp وحده ويترك كل نوع آخر كما هو (لا يبتلع 0 ولا false ولا ''). */
   function tsToIso(v) {
-    if (!v) return null;
-    if (typeof v.toDate === 'function') return v.toDate().toISOString();
+    if (v && typeof v.toDate === 'function') return v.toDate().toISOString();
     return v;
   }
 
+  /* ⚠️ تُحوَّل كل الطوابع الزمنية لا `created_at` وحده.
+     Supabase كانت تُرجع الوقت نصاً ISO، وFirestore يُرجع كائن Timestamp.
+     والكود المستهلك يكتب `new Date(x)` — وهي على الكائن = Invalid Date،
+     و(Invalid Date > now) = false. فكان أثر ترك `current_period_end`
+     بلا تحويل أن **اشتراكاً مدفوعاً نشطاً يُقرأ كمنتهٍ فيبقى المنتج مقفلاً**:
+     يدفع العميل ولا يحصل على شيء. لا تُعِدها إلى حقل واحد. */
   function rowOf(snap) {
     if (!snap.exists) return null;
     var d = snap.data() || {};
-    if (d.created_at) d.created_at = tsToIso(d.created_at);
+    for (var k in d) {
+      if (Object.prototype.hasOwnProperty.call(d, k)) d[k] = tsToIso(d[k]);
+    }
     d.id = snap.id;
     return d;
   }
