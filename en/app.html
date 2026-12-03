@@ -2184,25 +2184,48 @@ $('fileExtra').onchange = e => {
   if (!files.length || room <= 0) return;
   files.slice(0, room).forEach(f => {
     const img = new Image();
+    const u = URL.createObjectURL(f);
     img.onload = () => {
+      URL.revokeObjectURL(u);
       if (state.extraImgs.length < 3) state.extraImgs.push(img);
       renderExtraSlots(); updateExtraBtn(); render();
     };
-    img.src = URL.createObjectURL(f);
+    img.onerror = () => {                      // بلا هذا تُتجاهل الصورة صامتة
+      URL.revokeObjectURL(u);
+      $('cloudMsg').textContent = '⚠️ At least one photo could not be opened (HEIC from an iPhone, most likely) — try JPG';
+    };
+    img.src = u;
   });
 };
 renderExtraSlots();
 
+/* ⚠️ لم يكن هنا `onerror` إطلاقاً: صورة لا تُفكّ شفرتها تعني أن `onload`
+   لا يُنادى أبداً، فلا رسالة ولا شيء — يختار العميل صورته فلا يحدث شيء
+   فيستنتج أن الموقع معطّل. وأشيع سبب: HEIC صيغة صور آيفون الافتراضية،
+   تفتحها سفاري ولا يفتحها كروم، و`type` يمرّ ثم يموت الفكّ صامتاً. */
 function loadImage(file, key){
-  if (!file || !file.type.startsWith('image/')) return;
+  if (!file) return;
+  if (!file.type.startsWith('image/')){
+    $('cloudMsg').textContent = '⚠️ That file is not an image — pick a JPG or PNG';
+    return;
+  }
   const img = new Image();
+  const url = URL.createObjectURL(file);
   img.onload = () => {
+    URL.revokeObjectURL(url);          // لا تُترك مُعلَّقة: ذاكرة سفاري على الجوال ضيّقة
     state[key] = img;
     if (key === 'img'){ state.zoom = 1; state.offX = state.offY = 0; $('zoom').value = 100; }
     if (key === 'logo'){ $('btnLogo').textContent = '✔ Logo uploaded — click to change'; }
     render();
   };
-  img.src = URL.createObjectURL(file);
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    const heic = /\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type);
+    $('cloudMsg').textContent = heic
+      ? '⚠️ HEIC photos (the iPhone default) will not open on this device — set Camera → Formats to "Most Compatible", or send the photo to yourself first to get a JPG'
+      : '⚠️ That image could not be opened — try another one as JPG or PNG';
+  };
+  img.src = url;
 }
 
 /* تحريك الصورة بالسحب داخل المعاينة */
@@ -2257,7 +2280,14 @@ function deliverImage(blob, name){
   } catch(e){}
 
   /* على الكمبيوتر يكفي سطر صغير — لا نُغرق الشاشة بنافذة بلا داعٍ. */
-  if (!IN_APP_BROWSER && !/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+  /* ⚠️ سفاري على iPadOS 13+ يُعرّف نفسه «Macintosh» فلا يُطابق /iPad/،
+     فكان الآيباد يسقط في مسار الكمبيوتر ولا يرى تعليمة الحفظ باللمس.
+     يُميَّز بلمسه: ما من ماك حقيقي بأكثر من نقطة لمس واحدة. */
+  const ua = navigator.userAgent;
+  const isTouchMac = /Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+  const isMobile   = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || isTouchMac;
+
+  if (!IN_APP_BROWSER && !isMobile){
     const a = document.createElement('a');
     a.href = url; a.download = name; a.style.display = 'none';
     document.body.appendChild(a);

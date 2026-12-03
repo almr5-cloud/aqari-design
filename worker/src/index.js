@@ -222,18 +222,33 @@ async function handleWhop(req, env) {
     payload = body;
     action = String(body.action ?? body.event ?? body.type ?? '');
 
-    /* مسح عميق للحمولة كلها بحثاً عن أول بريد (الدرس 2) */
+    /* مسح عميق للحمولة كلها بحثاً عن كل بريد (الدرس 2).
+
+       ⚠️ كان يأخذ `found[0]` — أوّل بريد في ترتيب المسح، لا بريد الحساب
+       بالضرورة. ولو حملت الحمولة بريدين (Apple Pay مع «إخفاء بريدي»
+       يولّد عنواناً وسيطاً على privaterelay.appleid.com) لاختير الخطأ،
+       فيصير user_not_found: **يدفع العميل ولا يُفعَّل، ولا يصل تنبيه**.
+       الآن نجمعها كلها ونجرّبها بالترتيب حتى يُعرَف أحدها. */
     const found = [];
     (function walk(o) {
       if (!o) return;
       if (typeof o === 'string') {
         const m = o.match(EMAIL_RE);
-        if (m) found.push(m[0].toLowerCase());
+        if (m) {
+          const e = m[0].toLowerCase();
+          if (found.indexOf(e) === -1) found.push(e);
+        }
       } else if (typeof o === 'object') {
         for (const v of Object.values(o)) walk(v);
       }
     })(body);
-    email = found[0] || null;
+
+    /* البرد الوسيطة تُؤخَّر لا تُحذف: لو كان العميل مسجّلاً بها فعلاً
+       فهي بريده الحقيقي عندنا، لكنها آخر ما يُجرَّب. */
+    const relay = e => /@privaterelay\.appleid\.com$/i.test(e)
+                    || /@.*\.?icloud\.com$/i.test(e) && /^[a-z0-9]{10,}$/i.test(e.split('@')[0]);
+    const candidates = found.filter(e => !relay(e)).concat(found.filter(relay));
+    email = candidates[0] || null;
 
     const activate   = ACTIVATE_RE.test(action);
     const deactivate = DEACTIVATE_RE.test(action);
@@ -243,10 +258,16 @@ async function handleWhop(req, env) {
     } else if (!activate && !deactivate) {
       result = 'IGNORED_ACTION: ' + action + ' | email=' + email;
     } else {
-      const uid = await uidByEmail(env, email);
+      /* تُجرَّب كل البرد المرشَّحة لا الأول وحده: أول بريد يُعرَف هو
+         صاحب الحساب، فلا يسقط الدفع لأن الحمولة حملت عنواناً آخر. */
+      let uid = null;
+      for (const cand of candidates) {
+        uid = await uidByEmail(env, cand);
+        if (uid) { email = cand; break; }
+      }
       if (!uid) {
-        /* البريد غير مسجّل — يظهر هنا فوراً ويُفعَّل يدوياً في ثوانٍ */
-        result = 'user_not_found: ' + email;
+        /* لا بريد من الحمولة مسجّل — يظهر هنا فوراً ويُفعَّل يدوياً في ثوانٍ */
+        result = 'user_not_found: ' + candidates.join(' | ');
       } else {
         const end = new Date(Date.now() + 32 * 86400000);
         await setDoc(env, 'subscriptions/' + uid, {
