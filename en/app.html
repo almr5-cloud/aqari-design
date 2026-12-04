@@ -374,7 +374,7 @@
       </div>
       <div style="display:flex;gap:11px;align-items:flex-start">
         <span class="hstep">5</span>
-        <div><b>Download and post</b><br><span style="color:var(--muted);font-size:12.5px">Hit Download PNG or JPG. The file exports at full resolution, ready for Instagram or Facebook.</span></div>
+        <div><b>Download and post &#8212; first one free</b><br><span style="color:var(--muted);font-size:12.5px">Hit Download PNG or JPG. The file exports at full resolution, ready for Instagram or Facebook. <b style="color:var(--accent)">Your first download is free &#8212; no card.</b> After that, $19.99/month for 30 designs.</span></div>
       </div>
     </div>
     <button class="btn btn-primary" style="width:100%;margin-top:18px" id="btnHelpClose">Got it &#8212; start designing 🎨</button>
@@ -395,7 +395,7 @@
         <p style="font-size:12.5px;color:var(--muted)">Cloud saving is not configured yet.</p>
       </div>
       <div id="cloudOut" style="display:none">
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Design and preview for free. Downloading and saving need a subscription.</p>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">🎁 <b style="color:var(--accent)">First download free</b> &#8212; just an email, no card. After that $19.99/month.</p>
         <button class="btn btn-primary" style="width:100%" id="btnOpenAuth">Sign in / Create account</button>
       </div>
       <div id="cloudIn" style="display:none">
@@ -2346,7 +2346,7 @@ function download(type){
     if (up) up.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  if (!requirePro('Downloading designs')) return;
+  if (!requirePro('Downloading designs', true)) return;
 
   /* Brand Lock. Exporting a post that fails the disclosure checks for the state
      the agent picked is the exact thing they are paying us to prevent, so we
@@ -2392,8 +2392,12 @@ function download(type){
        والتسجيل يُعاد مرة واحدة بعد تجديد الجلسة: رمز الدخول ينتهي بعد
        ساعة، وصفحة بقيت مفتوحة تفشل عندها سياسة auth.uid() = user_id
        بلا سبب ظاهر. وإن فشل بعد التجديد نُرجع العدّاد ونُظهر الخطأ. */
-    if (sb && user && isPro()){
+    /* Logged for every signed-in user, not subscribers only: the
+       `downloads` row IS the free-download counter — skip it and the
+       free download becomes unlimited. */
+    if (sb && user){
       downloadsCount++;
+      downloadsTotal++;
       updatePlanUI();
       const logIt = (retried) => {
         sb.from('downloads').insert({ user_id: user.id }).then(({ error }) => {
@@ -2404,6 +2408,7 @@ function download(type){
           }
           console.error('Could not log download:', error.message);
           downloadsCount--;
+          downloadsTotal--;
           updatePlanUI();
           $('cloudMsg').innerHTML = okMsg +
             '<div style="margin-top:6px;color:#e0a33a;font-size:12px">' +
@@ -2495,26 +2500,42 @@ const PAYMENT_PLAN_ID = 'plan_fa9qheRRrrnUO';
 const PAYMENT_LINK    = 'https://whop.com/checkout/' + PAYMENT_PLAN_ID;  // احتياطي
 /* Monthly download cap for the $19.99 plan — change this number only here. */
 const PRO_MONTHLY_DOWNLOADS = 30;
+
+/* ⚠️ قرار المالك 4 ديسمبر 2026: كان الاشتراك إلزامياً بلا أي مجاني، فكان
+   الزائر يُطالَب بالدفع قبل أن يرى ملفاً جاهزاً في يده ولو مرة.
+   الآن: **أول تصميم يُحمَّل مجاناً، مدى الحياة لا شهرياً.**
+   ويشترط **حساباً** لا بطاقة: العدّ على صفوف `downloads` التي لا يستطيع
+   العميل حذفها (`allow delete: if false`)، لا على تخزين المتصفح الذي
+   يُمسح بضغطة — بلا حساب يصير «المجاني» بلا حدّ. */
+const FREE_DOWNLOADS = 1;
 let subscription = null;
-let downloadsCount = 0;
+let downloadsCount = 0;   // this month — for the plan cap
+let downloadsTotal = 0;   // lifetime — for the free download
+const freeLeft = () => Math.max(0, FREE_DOWNLOADS - downloadsTotal);
 
 function isPro(){
   return !!(subscription && subscription.plan === 'pro' && subscription.status === 'active'
     && (!subscription.current_period_end || new Date(subscription.current_period_end) > new Date()));
 }
 
-/* بوابة الاشتراك: تُرجع true للمشترك فقط، وتوجّه غيره للدخول أو الدفع */
-function requirePro(actionName){
+/* بوابة الاشتراك: تُرجع true للمشترك، ولصاحب حساب لم يستهلك تحميله
+   المجاني حين يكون `allowFree` (التحميل وحده — الحفظ السحابي للمشتركين). */
+function requirePro(actionName, allowFree){
   if (!sb) return true;               // لا سحابة مضبوطة = لا بوابة
   if (isPro()) return true;
+  if (allowFree && user && freeLeft() > 0) return true;
   track('paywall');
   if (!user){
     openAuth();
     const msg = $('authMsg');
     msg.className = 'msg err';
-    msg.textContent = actionName + ' requires an account and an active $19.99/month subscription.';
+    msg.textContent = allowFree
+      ? '🎁 Create a free account — no card — and download your first design right away.'
+      : actionName + ' requires an account and an active $19.99/month subscription.';
   } else {
-    $('cloudMsg').textContent = '⭐ ' + actionName + ' requires an active subscription — $19.99/month';
+    $('cloudMsg').textContent = allowFree
+      ? '⭐ You have used your free download — unlimited downloads: $19.99/month'
+      : '⭐ ' + actionName + ' requires an active subscription — $19.99/month';
     $('btnUpgrade').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   return false;
@@ -2527,8 +2548,12 @@ function updatePlanUI(){
     line.innerHTML = '⭐ Subscription <b>active</b> — <b style="color:var(--accent)">' + left + '</b> of '
       + PRO_MONTHLY_DOWNLOADS + ' designs left this month';
     btn.style.display = 'none';
+  } else if (freeLeft() > 0){
+    line.innerHTML = '🎁 You have <b style="color:var(--accent)">one free download</b> — no card needed. '
+      + 'After that: $19.99/month for ' + PRO_MONTHLY_DOWNLOADS + ' designs';
+    btn.style.display = 'block';
   } else {
-    line.textContent = 'No active subscription — subscribe to download and save designs';
+    line.textContent = 'Free download used — subscribe to download and save without limits';
     btn.style.display = 'block';
   }
 }
@@ -2543,6 +2568,13 @@ async function refreshPlan(){
     .select('id', { count: 'exact', head: true })
     .gte('created_at', monthStart.toISOString());
   downloadsCount = error ? 0 : (count || 0);
+  /* Lifetime count — the free download rides on this. No date filter;
+     the shim injects `user_id` (OWNED) so nobody counts another's rows. */
+  const { count: total, error: e2 } = await sb.from('downloads')
+    .select('id', { count: 'exact', head: true });
+  /* On error assume the free download is **spent**, never the opposite:
+     a failed read must not open an unlimited free door. */
+  downloadsTotal = e2 ? FREE_DOWNLOADS : (total || 0);
   updatePlanUI();
 }
 

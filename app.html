@@ -371,7 +371,7 @@
       </div>
       <div style="display:flex;gap:11px;align-items:flex-start">
         <span class="hstep">4</span>
-        <div><b>سجّل واشترك</b><br><span style="color:var(--muted);font-size:12.5px">التصميم والمعاينة مجاناً. للتحميل والحفظ: سجّل حساب واشترك بـ19.99 دولار/شهرياً (ادفع بنفس بريدك المسجّل).</span></div>
+        <div><b>سجّل وحمّل أول تصميم مجاناً</b><br><span style="color:var(--muted);font-size:12.5px">التصميم والمعاينة مجاناً، و<b style="color:var(--accent)">أول تحميل مجاني بلا بطاقة</b> — يكفيه حساب ببريدك. وبعده: 19.99 دولار شهرياً لـ30 تصميماً (ادفع بنفس بريدك المسجّل).</span></div>
       </div>
       <div style="display:flex;gap:11px;align-items:flex-start">
         <span class="hstep">5</span>
@@ -400,7 +400,7 @@
         <p style="font-size:12.5px;color:var(--muted)">الحفظ السحابي غير مفعّل بعد — املأ SUPABASE_URL و SUPABASE_ANON_KEY في أعلى كود الصفحة.</p>
       </div>
       <div id="cloudOut" style="display:none">
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">صمّم وعاين مجاناً — التحميل والحفظ باشتراك 19.99 دولار/شهرياً</p>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">🎁 <b style="color:var(--accent)">أول تحميل مجاني</b> — حساب ببريدك فقط، بلا بطاقة. بعده 19.99 دولار شهرياً</p>
         <button class="btn btn-primary" style="width:100%" id="btnOpenAuth">تسجيل الدخول / إنشاء حساب</button>
       </div>
       <div id="cloudIn" style="display:none">
@@ -2036,7 +2036,7 @@ function download(type){
     if (up) up.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  if (!requirePro('تحميل التصميم')) return;
+  if (!requirePro('تحميل التصميم', true)) return;
   if (sb && user && isPro() && downloadsCount >= PRO_MONTHLY_DOWNLOADS){
     $('cloudMsg').textContent = '⛔ استهلكت حد باقتك الشهري (' + PRO_MONTHLY_DOWNLOADS + ' تصميماً) — يتجدد تلقائياً مطلع الشهر القادم';
     $('planBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2064,8 +2064,11 @@ function download(type){
        ساعة، وصفحة بقيت مفتوحة تفشل عندها سياسة auth.uid() = user_id
        بلا سبب ظاهر. وإن فشل بعد التجديد نُرجع العدّاد ونُظهر الخطأ —
        لا نُخفيه: الأعطال الصامتة هي التي كلّفتنا هذا العميل أصلاً. */
-    if (sb && user && isPro()){
+    /* يُسجَّل لكل صاحب حساب لا للمشتركين وحدهم: صفّ `downloads` هو
+       نفسه عدّاد التحميل المجاني، فلو لم يُسجَّل صار المجاني بلا حدّ. */
+    if (sb && user){
       downloadsCount++;
+      downloadsTotal++;
       updatePlanUI();
       const logIt = (retried) => {
         sb.from('downloads').insert({ user_id: user.id }).then(({ error }) => {
@@ -2076,6 +2079,7 @@ function download(type){
           }
           console.error('تعذّر تسجيل التحميل:', error.message);
           downloadsCount--;
+          downloadsTotal--;
           updatePlanUI();
           $('cloudMsg').innerHTML = okMsg +
             '<div style="margin-top:6px;color:#e0a33a;font-size:12px">' +
@@ -2150,33 +2154,52 @@ function track(kind){
 /* صفحة الهبوط (/) تسجّل 'visit' — هنا نسجّل دخول المحرّر نفسه */
 track('app_open');
 
-/* ==================== الاشتراك إلزامي: لا خطة مجانية ==================== */
+/* ==================== الاشتراك مع تحميل أول مجاني ==================== */
 /* خطة الاشتراك — نفس خطة النسخة الإنجليزية (19.99 دولار) بعد توحيد السوقين.
    الدفع مضمّن داخل الموقع؛ PAYMENT_LINK احتياطي لو حجب مانع الإعلانات السكربت. */
 const PAYMENT_PLAN_ID = 'plan_fa9qheRRrrnUO';
 const PAYMENT_LINK    = 'https://whop.com/checkout/' + PAYMENT_PLAN_ID;
 /* حد التحميلات الشهري لباقة 19.99 دولار — غيّر الرقم هنا فقط */
 const PRO_MONTHLY_DOWNLOADS = 30;
+
+/* ⚠️ قرار المالك 4 ديسمبر 2026: كان الاشتراك إلزامياً بلا أي مجاني، فكان
+   الزائر يُطالَب بـ77 ريالاً قبل أن يرى ملفاً جاهزاً في يده ولو مرة.
+   الآن: **أول تصميم يُحمَّل مجاناً، مدى الحياة لا شهرياً.**
+
+   ويشترط **حساباً** لا بطاقة — عمداً: العدّ يقع على صفوف `downloads`
+   التي لا يستطيع العميل حذفها (`allow delete: if false` في القواعد)،
+   لا على تخزين المتصفح الذي يُمسح بضغطة. بلا حساب يصير «المجاني» بلا
+   حدّ. وفائدة ثانية: أول بريد حقيقي يدخل القائمة. */
+const FREE_DOWNLOADS = 1;
 let subscription = null;
-let downloadsCount = 0;
+let downloadsCount = 0;   // هذا الشهر — لحدّ الباقة
+let downloadsTotal = 0;   // مدى الحياة — للتحميل المجاني
+const freeLeft = () => Math.max(0, FREE_DOWNLOADS - downloadsTotal);
 
 function isPro(){
   return !!(subscription && subscription.plan === 'pro' && subscription.status === 'active'
     && (!subscription.current_period_end || new Date(subscription.current_period_end) > new Date()));
 }
 
-/* بوابة الاشتراك: تُرجع true للمشترك فقط، وتوجّه غيره للدخول أو الدفع */
-function requirePro(actionName){
+/* بوابة الاشتراك: تُرجع true للمشترك، ولصاحب حساب لم يستهلك تحميله
+   المجاني بعدُ حين يكون `allowFree` (التحميل وحده — الحفظ السحابي يبقى
+   للمشتركين). وتوجّه غيرهما للتسجيل أو الدفع. */
+function requirePro(actionName, allowFree){
   if (!sb) return true;               // لا سحابة مضبوطة = لا بوابة
   if (isPro()) return true;
+  if (allowFree && user && freeLeft() > 0) return true;
   track('paywall');
   if (!user){
     openAuth();
     const msg = $('authMsg');
     msg.className = 'msg err';
-    msg.textContent = 'سجّل الدخول ثم فعّل اشتراكك (19.99 دولار/شهر) لتتمكن من ' + actionName;
+    msg.textContent = allowFree
+      ? '🎁 سجّل حساباً مجاناً — بلا بطاقة — وحمّل أول تصميم فوراً'
+      : 'سجّل الدخول ثم فعّل اشتراكك (19.99 دولار/شهر) لتتمكن من ' + actionName;
   } else {
-    $('cloudMsg').textContent = '⭐ ' + actionName + ' يتطلب اشتراكاً نشطاً — 19.99 دولار/شهرياً';
+    $('cloudMsg').textContent = allowFree
+      ? '⭐ استهلكت تحميلك المجاني — للتحميل بلا حدّ: اشتراك 19.99 دولار/شهرياً'
+      : '⭐ ' + actionName + ' يتطلب اشتراكاً نشطاً — 19.99 دولار/شهرياً';
     $('btnUpgrade').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   return false;
@@ -2189,8 +2212,12 @@ function updatePlanUI(){
     line.innerHTML = '⭐ اشتراكك: <b>نشط</b> — باقي لك <b style="color:var(--accent)">' + left + '</b> من '
       + PRO_MONTHLY_DOWNLOADS + ' تصميماً هذا الشهر';
     btn.style.display = 'none';
+  } else if (freeLeft() > 0){
+    line.innerHTML = '🎁 لك <b style="color:var(--accent)">تحميل واحد مجاناً</b> — بلا بطاقة. '
+      + 'بعده: 19.99 دولار شهرياً لـ' + PRO_MONTHLY_DOWNLOADS + ' تصميماً';
+    btn.style.display = 'block';
   } else {
-    line.textContent = 'لا يوجد اشتراك نشط — اشترك لتتمكن من تحميل وحفظ التصاميم';
+    line.textContent = 'استهلكت تحميلك المجاني — اشترك لتتمكن من تحميل وحفظ التصاميم بلا حدّ';
     btn.style.display = 'block';
   }
 }
@@ -2205,6 +2232,13 @@ async function refreshPlan(){
     .select('id', { count: 'exact', head: true })
     .gte('created_at', monthStart.toISOString());
   downloadsCount = error ? 0 : (count || 0);
+  /* العدّ مدى الحياة — عليه يقوم التحميل المجاني. بلا مرشِّح تاريخ،
+     والطبقة تضيف `user_id` تلقائياً (OWNED) فلا يرى أحد عدّ غيره. */
+  const { count: total, error: e2 } = await sb.from('downloads')
+    .select('id', { count: 'exact', head: true });
+  /* عند الخطأ نفترض أنه **استهلك** المجاني لا العكس: فشل القراءة يجب
+     ألّا يفتح باباً مجانياً بلا حدّ. */
+  downloadsTotal = e2 ? FREE_DOWNLOADS : (total || 0);
   updatePlanUI();
 }
 
@@ -2253,7 +2287,11 @@ function showPayGuard(){
   ov.innerHTML =
     '<div class="modal" style="width:450px;max-height:90vh;overflow:auto">'
     + '<h2 style="margin:0 0 6px">الاشتراك — 19.99 دولار شهرياً</h2>'
+    /* ⚠️ Whop يحوّل إلى الريال تلقائياً فيرى السعودي «SAR 76.5» لا $19.99.
+       قول الرقمين هنا يمنع المفاجأة في اللحظة التي يتردّد فيها أصلاً.
+       الريال مربوط بالدولار فالتقدير مستقرّ، ولهذا كُتب «تقريباً». */
     + '<p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:14px">'
+    + '<b style="color:var(--text)">نافذة الدفع تعرضه بالريال (≈ 77 ريالاً) لأن البطاقة سعودية — وهو المبلغ نفسه.</b><br>'
     + '30 تصميماً في الشهر، وتقدر تلغي في أي وقت. الفاتورة على '
     + '<b style="color:var(--accent);direction:ltr;display:inline-block">' + escAttr(email) + '</b>'
     + ' — مثبّت، فيتفعّل اشتراكك على هذا الحساب لحظة نجاح الدفع.</p>'
