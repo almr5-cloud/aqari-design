@@ -25,6 +25,7 @@ const fail = (file, msg) => problems.push({ file, msg });
 /* الصفحات التي تُنشر فعلاً على الموقع. أي ملف خارجها لا يُفحص. */
 const PUBLISHED = [
   'index.html', 'app.html', 'about.html', '404.html',
+  'terms.html', 'privacy.html', 'refund.html', 'contact.html',
   'en/index.html', 'en/app.html', 'en/about.html',
   'stats.html',
 ];

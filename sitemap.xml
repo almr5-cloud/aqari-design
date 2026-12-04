@@ -48,4 +48,22 @@
     <lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
   </url>
 
+  <!-- السياسات — تُفهرَس عمداً: المشتري يبحث عنها قبل أن يدفع -->
+  <url>
+    <loc>https://aqaridesign.com/terms.html</loc>
+    <lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://aqaridesign.com/privacy.html</loc>
+    <lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://aqaridesign.com/refund.html</loc>
+    <lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://aqaridesign.com/contact.html</loc>
+    <lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.5</priority>
+  </url>
+
 </urlset>

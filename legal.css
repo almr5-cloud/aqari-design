@@ -1,0 +1,38 @@
+/* أنماط مشتركة لصفحات السياسات — نسخة واحدة بدل أربع نسخ متطابقة
+   تتفرّق عند أول تعديل. الرموز مطابقة لبقية الموقع. */
+@font-face{font-family:'TS'; src:url('fonts/thmanyahsans-Regular.woff2') format('woff2'); font-weight:400; font-display:swap}
+@font-face{font-family:'TS'; src:url('fonts/thmanyahsans-Bold.woff2') format('woff2'); font-weight:700; font-display:swap}
+@font-face{font-family:'TS'; src:url('fonts/thmanyahsans-Black.woff2') format('woff2'); font-weight:900; font-display:swap}
+
+:root{--bg:#0f1219; --panel:#171c26; --border:#2a3242; --text:#e8ecf4; --muted:#8b94a7; --accent:#2dd4a7; --gold:#e0bb4a}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'TS',sans-serif; background:var(--bg); color:var(--text); line-height:1.95; padding:26px 18px 60px}
+.wrap{max-width:760px; margin:0 auto}
+
+header{display:flex; align-items:center; gap:13px; padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:24px}
+header img{width:48px; height:48px; border-radius:11px}
+header .b{font-size:19px; font-weight:900; line-height:1.3}
+header .b small{display:block; font-size:12px; font-weight:400; color:var(--muted)}
+header a.cta{margin-inline-start:auto; background:linear-gradient(135deg,var(--accent),#1fb08a); color:#04241b;
+  text-decoration:none; padding:10px 18px; border-radius:11px; font-weight:700; font-size:13.5px; white-space:nowrap}
+
+h1{font-size:27px; font-weight:900; line-height:1.5; margin-bottom:8px}
+h2{font-size:19.5px; font-weight:900; margin:30px 0 10px}
+h3{font-size:16px; font-weight:700; margin:18px 0 6px; color:var(--gold)}
+p{margin-bottom:12px; color:#c8cedb}
+ul,ol{margin:0 20px 14px 0; color:#c8cedb}
+li{margin-bottom:8px}
+b{color:#fff}
+a{color:var(--accent)}
+.updated{font-size:13px; color:var(--muted); margin-bottom:22px}
+.box{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 19px; margin:18px 0}
+.box.ok{border-color:rgba(45,212,167,.45)}
+.mail{direction:ltr; display:inline-block; font-weight:700; color:var(--accent); user-select:all}
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14.5px}
+th,td{padding:10px 12px; border-bottom:1px solid var(--border); text-align:right; vertical-align:top}
+th{background:var(--panel); font-weight:900; font-size:14px}
+td:first-child{color:var(--muted); white-space:nowrap}
+
+footer{margin-top:42px; padding-top:18px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); text-align:center}
+footer a{color:var(--accent); text-decoration:none; margin:0 7px}
+footer .row{margin-bottom:9px}
