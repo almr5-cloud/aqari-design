@@ -2592,15 +2592,25 @@ function escAttr(s){
                   .replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-/* سكربت Whop يُحمَّل عند أول فتح للدفع فقط — لا مع كل زيارة للمحرّر. */
+/* سكربت Whop يُحمَّل عند أول فتح للدفع فقط — لا مع كل زيارة للمحرّر.
+
+   🔴 5 ديسمبر 2026 — أوقف Whop المسار المضمّن القديم
+   (`js.whop.com/static/checkout/loader.js` + `data-whop-checkout-*`)، فصار
+   كل زائر يضغط الاشتراك يرى «This checkout is no longer available». أي:
+   **لم يكن أحد يقدر يدفع من داخل الموقع إطلاقاً.** حتى
+   `whop.com/embedded/checkout/<plan>` مجرّداً يردّ الخطأ نفسه، بينما
+   `whop.com/checkout/<plan>` المستضاف يشتغل. البديل الرسمي: Whop Elements.
+   ⚠️ `amber` قناة إصدار لا رقم مثبّت — فإن تكرّر العطل فابدأ من هنا. */
 let whopScript = null;
 function loadWhop(){
   if (whopScript) return whopScript;
   whopScript = new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'https://js.whop.com/static/checkout/loader.js';
-    s.async = true; s.defer = true;
-    s.onload = () => resolve();
+    s.src = 'https://cdn.whop.com/elements/amber/elements.js';
+    s.setAttribute('data-whop-elements', '');
+    s.async = true;
+    s.onload = () => (typeof window.WhopElements === 'function'
+      ? resolve() : reject(new Error('no WhopElements')));
     s.onerror = () => reject(new Error('blocked'));
     document.head.appendChild(s);
   });
@@ -2619,28 +2629,31 @@ function showPayGuard(){
     '<div class="modal" style="width:450px;max-height:90vh;overflow:auto">'
     + '<h2 style="margin:0 0 6px">Subscribe — $19.99/month</h2>'
     + '<p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px">'
-    + '30 designs a month, cancel any time. Billed to '
-    + '<b style="color:var(--accent)">' + escAttr(email) + '</b> — locked, so your plan '
-    + 'activates on this account the moment payment clears.</p>'
-    /* أُزيل <whop-express-checkout-button> بعد تجربته: يرسم زر «Whop Pay»
-       بنفسجياً — وهو محفظة Whop نفسها لا Apple Pay — فلم يحل مسألة Apple Pay
-       أصلاً، وخالف هوية الموقع اللونية. لو أُعيد يوماً فالخصائص الصحيحة:
-       plan-id · prefill-email · theme · return-url (ولا تستخدم
-       /checkout/complete فهي غير موجودة وترجع 404). */
-    /* prefill + disable معاً: البريد مثبّت ولا يستطيع العميل تغييره، فيستحيل
-       أن يدفع ببريد لا يطابق حسابه — وهذا ما كسر التفعيل مع أول عميل. */
-    + '<div id="whopBox"'
-    + ' data-whop-checkout-plan-id="' + escAttr(PAYMENT_PLAN_ID) + '"'
-    + ' data-whop-checkout-prefill-email="' + escAttr(email) + '"'
-    + ' data-whop-checkout-disable-email="true"'
-    + ' data-whop-checkout-theme="dark"'
-    + ' data-whop-checkout-theme-accent-color="#2dd4a7"'
-    + ' data-whop-checkout-skip-redirect="true"'
-    + ' style="min-height:380px"></div>'
-    + '<div id="payFallback" style="font-size:12.5px;color:var(--muted);margin-top:12px;display:none">'
-    + 'Checkout did not load (an ad blocker may be blocking it). '
+    /* ⚠️ كان مكتوباً هنا أن البريد «locked». سقط القفل مع المسار القديم،
+       فحذفنا الادّعاء: لا يصحّ أن يَعِد النصّ بضمانٍ لم يعد قائماً. */
+    + '30 designs a month, cancel any time. Your plan activates on the account '
+    + 'you pay with.</p>'
+    /* ⚠️ Elements ليس فيه `prefill-email` ولا `disable-email`. جرّبناهما بكل
+       الأسماء المحتملة (email · prefill.email · customer.email) فبقي الحقل
+       فارغاً، وكذلك `?email=` في الصفحة المستضافة. والبريد هو ما يربط الدفع
+       بالحساب في الويبهوك، فلمّا سقط القفل التقني صار لا بدّ من تنبيه صريح
+       مع زرّ نسخ. */
+    + '<div style="background:rgba(45,212,167,.08);border:1px solid rgba(45,212,167,.35);'
+    + 'border-radius:10px;padding:11px 13px;margin-bottom:14px">'
+    + '<div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:7px">'
+    + '⚠️ Use this exact email at checkout — otherwise your plan will not activate</div>'
+    + '<div style="display:flex;gap:8px;align-items:center">'
+    + '<code id="pgMail" style="flex:1;font-size:13px;'
+    + 'background:rgba(0,0,0,.35);padding:7px 9px;border-radius:7px;overflow:auto">'
+    + escAttr(email) + '</code>'
+    + '<button type="button" id="pgCopy" class="btn btn-ghost" '
+    + 'style="padding:7px 13px;font-size:12.5px;white-space:nowrap">Copy</button>'
+    + '</div></div>'
+    + '<div id="whopBox" style="min-height:380px"></div>'
+    + '<div id="payFallback" style="font-size:12.5px;color:var(--muted);margin-top:12px">'
+    + 'Checkout not showing? '
     + '<a href="' + escAttr(PAYMENT_LINK) + '" target="_blank" rel="noopener" '
-    + 'style="color:var(--accent);font-weight:700">Open checkout in a new tab</a></div>'
+    + 'style="color:var(--accent);font-weight:700">Open it in a new tab</a></div>'
     + '<button class="btn btn-ghost" id="pgCancel" style="width:100%;margin-top:12px">Close</button>'
     + '</div>';
   document.body.appendChild(ov);
@@ -2652,13 +2665,56 @@ function showPayGuard(){
 
   track('pay_click');
 
-  /* حاصرات الإعلانات تحجب سكربتات الدفع كثيراً — يظهر رابط بديل بدل نافذة فارغة. */
-  loadWhop().catch(() => {
+  const copyBtn = ov.querySelector('#pgCopy');
+  if (copyBtn) copyBtn.onclick = () => {
+    const done = () => { copyBtn.textContent = '✓ Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(email).then(done).catch(selectMail);
+    else selectMail();
+    function selectMail(){
+      const n = document.getElementById('pgMail'); if (!n) return;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  };
+
+  /* 🔴 هذا بالضبط ما خذلنا في عطل 5 ديسمبر: الاحتياطي القديم كان يظهر فقط
+     إذا **فشل تحميل** السكربت. وهناك نجح التحميل ثم عرض رسالة خطأ، فلم
+     يُستدعَ `catch` أبداً وبقي العميل أمام صندوق ميت بلا مخرج. القاعدة الآن:
+     نتحقّق أن **إطار دفع حقيقياً رُكّب فعلاً**، وإلا نُبرز الرابط المستضاف
+     أياً كان السبب، ونسجّل الحدث لنراه في الإحصاءات. */
+  const payDead = (why) => {
     const box = document.getElementById('whopBox');
     if (box) box.style.display = 'none';
     const fb = document.getElementById('payFallback');
-    if (fb) fb.style.display = 'block';
-  });
+    if (fb){
+      fb.style.fontSize = '14px';
+      fb.innerHTML = '<b style="color:var(--text)">Checkout could not load here.</b><br>'
+        + '<a href="' + escAttr(PAYMENT_LINK) + '" target="_blank" rel="noopener" '
+        + 'style="color:var(--accent);font-weight:700;font-size:15px">'
+        + 'Open the secure checkout in a new tab →</a>';
+    }
+    track('pay_embed_fail');
+    if (why) console.warn('[pay]', why);
+  };
+
+  loadWhop().then(() => {
+    const co = window.WhopElements().checkout.create({
+      plan: PAYMENT_PLAN_ID,
+      metadata: { app_email: email },
+      appearance: { theme: 'dark', accentColor: '#2dd4a7' },
+      returnUrl: location.origin + '/en/app.html',
+    });
+    co.create('checkout').mount('#whopBox');
+    let waited = 0;
+    const watch = setInterval(() => {
+      const box = document.getElementById('whopBox');
+      if (!box || !document.body.contains(box)){ clearInterval(watch); return; }
+      if (box.querySelector('iframe')){ clearInterval(watch); return; }
+      if ((waited += 500) >= 9000){ clearInterval(watch); payDead('no iframe mounted'); }
+    }, 500);
+  }).catch(e => payDead(e && e.message));
 
   /* لا ننتظر من العميل تحديث الصفحة: نستطلع حالة الاشتراك حتى يُفعَّل.
      كل 4 ثوانٍ لمدة 3 دقائق، ثم نتوقف حتى لا نُرهق القاعدة. */
