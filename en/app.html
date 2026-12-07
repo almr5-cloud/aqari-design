@@ -2847,8 +2847,10 @@ function showPayGuard(){
     + '<div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:7px">'
     + '⚠️ Use this exact email at checkout — otherwise your plan will not activate</div>'
     + '<div style="display:flex;gap:8px;align-items:center">'
-    + '<code id="pgMail" style="flex:1;font-size:13px;'
-    + 'background:rgba(0,0,0,.35);padding:7px 9px;border-radius:7px;overflow:auto">'
+    /* يلتفّ على سطرين ولا يُقصّ — انظر الملاحظة في النسخة العربية */
+    + '<code id="pgMail" style="flex:1 1 auto;min-width:0;font-size:13px;line-height:1.5;'
+    + 'white-space:normal;overflow-wrap:anywhere;word-break:break-all;'
+    + 'background:rgba(0,0,0,.35);padding:7px 9px;border-radius:7px">'
     + escAttr(email) + '</code>'
     + '<button type="button" id="pgCopy" class="btn btn-ghost" '
     + 'style="padding:7px 13px;font-size:12.5px;white-space:nowrap">Copy</button>'
@@ -3141,8 +3143,19 @@ $('btnAuthGo').onclick = async () => {
         msg.className = 'msg err';
         msg.textContent = 'That email is already registered — switch to the Sign in tab';
       } else {
-        msg.className = 'msg ok';
-        msg.textContent = 'Account created! You can sign in now.';
+        /* طبقة Firebase تُسجّل الدخول عبر onAuthStateChanged بعد signUp،
+           فترجع `data.session` فارغةً وإن كان العميل داخلاً فعلاً. بلا هذا
+           الفحص نقول لعميلٍ جديد «اذهب إلى بريدك وارجع سجّل الدخول» وهو
+           واقفٌ داخل حسابه على بُعد ضغطة واحدة من أوّل تحميل — فنخسره هناك،
+           عند أضيق نقطة في القمع كلّه. */
+        await new Promise(r => setTimeout(r, 1500));
+        if (user){
+          $('authModal').classList.remove('open');
+          $('cloudMsg').textContent = '✅ Welcome — your first download is free. Hit “Download PNG”.';
+        } else {
+          msg.className = 'msg ok';
+          msg.textContent = 'Account created! You can sign in now.';
+        }
       }
     }
   }catch(err){

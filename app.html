@@ -2539,8 +2539,11 @@ function showPayGuard(){
     + '<div style="font-size:12.5px;color:var(--text);font-weight:700;margin-bottom:7px">'
     + '⚠️ اكتب هذا البريد بالضبط في خانة Email — وإلا لن يتفعّل اشتراكك</div>'
     + '<div style="display:flex;gap:8px;align-items:center">'
-    + '<code id="pgMail" style="flex:1;direction:ltr;text-align:left;font-size:13px;'
-    + 'background:rgba(0,0,0,.35);padding:7px 9px;border-radius:7px;overflow:auto">'
+    /* يلتفّ على سطرين ولا يُقصّ: على الآيفون كان البريد الطويل يُقطع
+       (‎…@mailinator‎) في الخانة التي نقول فيها «اكتب هذا البريد بالضبط». */
+    + '<code id="pgMail" style="flex:1 1 auto;min-width:0;direction:ltr;text-align:left;'
+    + 'font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;word-break:break-all;'
+    + 'background:rgba(0,0,0,.35);padding:7px 9px;border-radius:7px">'
     + escAttr(email) + '</code>'
     + '<button type="button" id="pgCopy" class="btn btn-ghost" '
     + 'style="padding:7px 13px;font-size:12.5px;white-space:nowrap">نسخ</button>'
@@ -2836,8 +2839,19 @@ $('btnAuthGo').onclick = async () => {
         msg.className = 'msg err';
         msg.textContent = 'هذا البريد مسجّل مسبقاً — اضغط تبويب «دخول» وادخل بكلمة مرورك';
       } else {
-        msg.className = 'msg ok';
-        msg.textContent = 'تم إنشاء الحساب! افتح بريدك (وتفقد مجلد Spam) واضغط رابط التأكيد ثم عد وسجّل الدخول';
+        /* طبقة Firebase تُسجّل الدخول عبر onAuthStateChanged بعد signUp،
+           فترجع `data.session` فارغةً وإن كان العميل داخلاً فعلاً. بلا هذا
+           الفحص نقول لعميلٍ جديد «اذهب إلى بريدك وارجع سجّل الدخول» وهو
+           واقفٌ داخل حسابه على بُعد ضغطة واحدة من أوّل تحميل — فنخسره هناك،
+           عند أضيق نقطة في القمع كلّه. */
+        await new Promise(r => setTimeout(r, 1500));
+        if (user){
+          $('authModal').classList.remove('open');
+          $('cloudMsg').textContent = '✅ أهلاً بك — تحميلك الأول مجاني، اضغط «تحميل الصورة PNG»';
+        } else {
+          msg.className = 'msg ok';
+          msg.textContent = 'تم إنشاء الحساب! افتح بريدك (وتفقد مجلد Spam) واضغط رابط التأكيد ثم عد وسجّل الدخول';
+        }
       }
     }
   }catch(err){
