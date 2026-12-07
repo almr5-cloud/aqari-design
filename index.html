@@ -6,7 +6,7 @@
 <meta name="google-site-verification" content="Y0hev5SAt3O5KkA5GN4ubzSjeTaKGEKI40E_W0mTTyk" />
 
 <title>عقاري ديزاين | تصميم منشورات عقارية للوسطاء في دقيقة</title>
-<meta name="description" content="منصة للوسطاء العقاريين: صمّم منشور إنستقرام لعقارك في أقل من دقيقة. الصق نص إعلانك فتُستخرج البيانات تلقائياً — ستة قوالب جاهزة للنشر.">
+<meta name="description" content="منصة للوسطاء العقاريين: صمّم منشور إنستقرام لعقارك في أقل من دقيقة. الصق نص إعلانك فتُستخرج البيانات تلقائياً — سبعة قوالب جاهزة للنشر.">
 <meta name="keywords" content="تصميم إعلانات عقارية, مصمم منشورات عقار, تصميم صور العقارات, وسيط عقاري, إعلانات عقارية إنستقرام, تصميم عقاري, عقاري ديزاين, تصميم إعلان فيلا, تصميم إعلان شقة">
 <meta name="author" content="عقاري ديزاين">
 <meta name="robots" content="index, follow">
@@ -25,7 +25,7 @@
 <meta property="og:site_name" content="عقاري ديزاين">
 <meta property="og:url" content="https://aqaridesign.com/">
 <meta property="og:title" content="عقاري ديزاين — صمّم منشورات عقارك الاحترافية في دقيقة">
-<meta property="og:description" content="منصة للوسطاء العقاريين: الصق إعلانك واحصل على تصميم إنستقرام احترافي جاهز للنشر — 6 قوالب فخمة بخط ثمانية.">
+<meta property="og:description" content="منصة للوسطاء العقاريين: الصق إعلانك واحصل على تصميم إنستقرام احترافي جاهز للنشر — 7 قوالب فخمة بخط ثمانية.">
 <meta property="og:image" content="https://aqaridesign.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -73,8 +73,8 @@
       "audience": { "@type": "Audience", "audienceType": "الوسطاء العقاريون" },
       "featureList": [
         "اللصق الذكي: استخراج بيانات الإعلان العقاري تلقائياً من النص العربي",
-        "6 قوالب تصميم عقارية جاهزة",
-        "3 مقاسات: مربع 1080×1080 وعمودي 1080×1350 وستوري 1080×1920",
+        "7 قوالب تصميم عقارية جاهزة",
+        "4 مقاسات: مربع 1080×1080 وعمودي 1080×1350 وستوري 1080×1920 وثامبنيل يوتيوب 1280×720",
         "رفع شعار المكتب العقاري وتخصيص الألوان",
         "خط ثمانية العربي",
         "حفظ سحابي للتصاميم",
@@ -103,7 +103,7 @@
         {
           "@type": "Question",
           "name": "هل أحتاج خبرة في التصميم لاستخدام عقاري ديزاين؟",
-          "acceptedAnswer": { "@type": "Answer", "text": "لا. تلصق نص إعلانك أو تملأ الحقول، وترفع صورة العقار، وتختار قالباً من ستة قوالب جاهزة — والتصميم يجهز تلقائياً بدقة عالية." }
+          "acceptedAnswer": { "@type": "Answer", "text": "لا. تلصق نص إعلانك أو تملأ الحقول، وترفع صورة العقار، وتختار قالباً من سبعة قوالب جاهزة — والتصميم يجهز تلقائياً بدقة عالية." }
         },
         {
           "@type": "Question",
@@ -314,8 +314,10 @@
   .step p{font-size:14.5px; color:var(--muted); line-height:1.85}
 
   /* ============ القوالب ============ */
-  .tpls{display:grid; grid-template-columns:repeat(6,1fr); gap:15px; margin-top:40px}
-  .tpl{text-align:center}
+  /* سبعة قوالب لا تقسم على ستة. flex بدل grid كي يتوسّط القالب الأخير
+     في سطره بدل أن يقف وحيداً في الطرف. */
+  .tpls{display:flex; flex-wrap:wrap; justify-content:center; gap:15px; margin-top:40px}
+  .tpl{text-align:center; flex:0 1 calc((100% - 90px)/7)}
   .tpl .mini{
     aspect-ratio:1/1; border-radius:12px; border:1px solid var(--border); overflow:hidden;
     position:relative; background:#1a2029; margin-bottom:10px; transition:transform .2s, border-color .2s;
@@ -400,7 +402,7 @@
     .final h2{font-size:26px}
     .nav-links{display:none}
     .steps{grid-template-columns:1fr}
-    .tpls{grid-template-columns:repeat(3,1fr)}
+    .tpl{flex-basis:calc((100% - 30px)/3)}
     .paste-grid{grid-template-columns:1fr; gap:16px}
     .arrowbox{flex-direction:row; gap:12px}
     .arrowbox .ar{transform:rotate(90deg); animation:nudgev 1.7s ease-in-out infinite}
@@ -573,8 +575,8 @@
   <div class="wrap">
     <div class="center">
       <span class="eyebrow">اختر ستايلك</span>
-      <h2 class="sec">6 قوالب مصمّمة للعقار تحديداً</h2>
-      <p class="sec-sub">كل قالب بثلاثة مقاسات، ولوّنه بهوية مكتبك.</p>
+      <h2 class="sec">7 قوالب مصمّمة للعقار تحديداً</h2>
+      <p class="sec-sub">كل قالب بأربعة مقاسات — ومنها ثامبنيل يوتيوب — ولوّنه بهوية مكتبك.</p>
     </div>
     <div class="tpls">
       <div class="tpl"><div class="mini"><span class="ph"></span>
@@ -608,6 +610,11 @@
         <span class="bar acc" style="inset-inline:0; bottom:30%; height:13%; border-radius:0"></span>
         <span class="bar" style="inset-inline:18%; bottom:16%; height:5%"></span>
       </div><span>شريطي</span></div>
+
+      <div class="tpl"><div class="mini"><span class="ph"></span>
+        <span class="bar" style="inset-inline-start:40%; inset-inline-end:8%; top:32%; height:9%"></span>
+        <span class="bar acc" style="inset-inline-start:52%; inset-inline-end:8%; top:48%; height:12%"></span>
+      </div><span>ثامبنيل</span></div>
     </div>
   </div>
 </section>

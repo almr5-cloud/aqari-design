@@ -6,7 +6,7 @@
 <meta name="google-site-verification" content="Y0hev5SAt3O5KkA5GN4ubzSjeTaKGEKI40E_W0mTTyk" />
 
 <title>Listing Post Editor | Aqari Design for Real Estate Agents</title>
-<meta name="description" content="Create branded Instagram and Facebook posts for your listings in under a minute. Six agent-ready templates, three sizes, your logo, brokerage and license.">
+<meta name="description" content="Create branded Instagram and Facebook posts for your listings in under a minute. Seven agent-ready templates, four sizes, your logo, brokerage and license.">
 <meta name="keywords" content="real estate marketing, listing post design, realtor social media, instagram post for realtors, just listed template, open house graphic">
 <meta name="author" content="Aqari Design">
 <meta name="robots" content="index, follow">
@@ -23,7 +23,7 @@
 <meta property="og:site_name" content="Aqari Design">
 <meta property="og:url" content="https://aqaridesign.com/en/app.html">
 <meta property="og:title" content="Listing Post Editor — Aqari Design">
-<meta property="og:description" content="Build a branded listing post in under a minute. Six templates, three sizes, your logo and license details.">
+<meta property="og:description" content="Build a branded listing post in under a minute. Seven templates, four sizes, your logo and license details.">
 <meta property="og:image" content="https://aqaridesign.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -144,8 +144,12 @@
   .sw-strip{background:linear-gradient(120deg,#7d95a8,#a8bcc9)}
   .sw-strip::after{content:''; position:absolute; top:0; bottom:0; right:0; width:38%; background:#141a22}
   .sw-strip::before{content:''; position:absolute; top:0; bottom:0; right:38%; width:4px; background:#2dd4a7; z-index:1}
+  .sw-thumb{background:linear-gradient(270deg,rgba(6,9,13,.92) 0%,rgba(6,9,13,.3) 55%,#0000 100%),linear-gradient(120deg,#6b8599,#a8bcc9)}
+  .sw-thumb::before{content:''; position:absolute; top:9px; right:8px; width:46%; height:7px; border-radius:2px; background:#fff; box-shadow:0 0 0 1.5px #060910}
+  .sw-thumb::after{content:''; position:absolute; bottom:10px; right:8px; width:34%; height:11px; border-radius:2px; background:#c9a227; box-shadow:0 0 0 1.5px #060910}
 
-  .size-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  /* أربعة مقاسات: عمودان أوسع يتّسعان لاسم «YouTube thumb» بلا قصّ */
+  .size-row{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
   .size-btn{
     background:var(--panel2); border:2px solid var(--border); border-radius:10px; padding:8px 4px;
     cursor:pointer; color:var(--text); font-family:inherit; font-size:11.5px; font-weight:700;
@@ -154,6 +158,7 @@
   .size-btn.active{border-color:var(--accent); background:#1c2b27}
   .size-btn i{display:block; border:2px solid currentColor; border-radius:3px; opacity:.7}
   .i-sq{width:20px; height:20px} .i-p{width:17px; height:21px} .i-st{width:13px; height:23px}
+  .i-yt{width:24px; height:14px}
 
   .drop{
     border:2px dashed var(--border); border-radius:12px; padding:18px 12px; text-align:center;
@@ -366,7 +371,7 @@
       </div>
       <div style="display:flex;gap:11px;align-items:flex-start">
         <span class="hstep">3</span>
-        <div><b>Pick a template, size and color</b><br><span style="color:var(--muted);font-size:12.5px">Six templates built for listings, three sizes (feed, portrait and story), and your own brand color.</span></div>
+        <div><b>Pick a template, size and color</b><br><span style="color:var(--muted);font-size:12.5px">Seven templates built for listings, four sizes (feed, portrait, story and YouTube thumbnail), and your own brand color.</span></div>
       </div>
       <div style="display:flex;gap:11px;align-items:flex-start">
         <span class="hstep">4</span>
@@ -422,6 +427,7 @@
         <button class="tpl-btn" data-tpl="card"><div class="swatch sw-card"></div><span>Card</span></button>
         <button class="tpl-btn" data-tpl="gallery"><div class="swatch sw-gallery"></div><span>Gallery</span></button>
         <button class="tpl-btn" data-tpl="strip"><div class="swatch sw-strip"></div><span>Sidebar</span></button>
+        <button class="tpl-btn" data-tpl="thumb"><div class="swatch sw-thumb"></div><span>Thumbnail</span></button>
       </div>
     </div>
 
@@ -431,6 +437,7 @@
         <button class="size-btn active" data-w="1080" data-h="1080"><i class="i-sq"></i>Square<small>1080×1080</small></button>
         <button class="size-btn" data-w="1080" data-h="1350"><i class="i-p"></i>Portrait<small>1080×1350</small></button>
         <button class="size-btn" data-w="1080" data-h="1920"><i class="i-st"></i>Story<small>1080×1920</small></button>
+        <button class="size-btn" data-w="1280" data-h="720"><i class="i-yt"></i>YouTube thumb<small>1280×720</small></button>
       </div>
     </div>
 
@@ -1125,7 +1132,11 @@ function smartFill(){
 
 /* ============ القالب 1: عصري ============ */
 function tplModern(c, W, H, d){
-  const s = W/1080;
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
   drawCover(c, 0, 0, W, H);
 
   // تظليل سفلي
@@ -1255,7 +1266,11 @@ function tplModern(c, W, H, d){
 
 /* ============ القالب 2: فاخر ============ */
 function tplLuxury(c, W, H, d){
-  const s = W/1080;
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
   const gold = state.color;
   c.fillStyle = '#0e0e10'; c.fillRect(0, 0, W, H);
 
@@ -1369,7 +1384,11 @@ function tplLuxury(c, W, H, d){
 
 /* ============ القالب 3: نظيف ============ */
 function tplClean(c, W, H, d){
-  const s = W/1080;
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
 
   const barH = 104*s;
@@ -1501,7 +1520,11 @@ function tplClean(c, W, H, d){
 
 /* ============ القالب 4: بطاقة ============ */
 function tplCard(c, W, H, d){
-  const s = W/1080;
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
   drawCover(c, 0, 0, W, H);
 
   // تظليل خفيف عام
@@ -1605,7 +1628,11 @@ function tplCard(c, W, H, d){
 
 /* ============ القالب 5: معرض ============ */
 function tplGallery(c, W, H, d){
-  const s = W/1080;
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
   const gold = state.color;
 
   // خلفية داكنة بنقش خفيف
@@ -1749,7 +1776,11 @@ function tplGallery(c, W, H, d){
 
 /* ============ القالب 6: شريطي ============ */
 function tplStrip(c, W, H, d){
-  const s = W/1080;
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
   const col = state.color;
   const stripW = W * 0.42;
   const imgW = W - stripW;
@@ -1858,11 +1889,184 @@ function tplStrip(c, W, H, d){
 }
 
 /* ---------- الرسم ---------- */
-const templates = { modern: tplModern, luxury: tplLuxury, clean: tplClean, card: tplCard, gallery: tplGallery, strip: tplStrip };
+/* ============ Template 7: Thumbnail ============
+   مصمَّم ليُقرأ وهو **صغير**: ثامبنيل اليوتيوب يُرى بعرض ٢٠٠ بكسل في قائمة
+   الاقتراحات، فإن لم يُقرأ هناك فلا قيمة لجماله بالحجم الكامل. ولهذا نصّ
+   أضخم بكثير من بقية القوالب وحدّ أسود سميك حوله يصمد فوق أي صورة.
+   ⚠️ حجم خط بيانات الوكيل هنا 30*s — وهو مسجَّل في CONTACT_MAX_PX. */
+function tplThumb(c, W, H, d){
+  /* المقياس من العرض كالعادة؛ ومع المقاس الأفقي وحده (ثامبنيل يوتيوب)
+     نأخذه من الارتفاع — وإلا كبر الخط وقصر الكادر فانفجر التصميم.
+     في المربع والعمودي والستوري W ‫<‬ H*1.15 فالنتيجة لا تتغيّر إطلاقاً،
+     وكذلك في النسخة الإنجليزية حين يقتطع شريط الامتثال جزءاً من H. */
+  const s = (W > H * 1.15 ? H : W) / 1080;
+  const col = state.color;
+  const pad = 54*s;
+  const xr = W - pad;
+  /* في الأفقي نحصر النص في ثلثي العرض لتبقى الصورة ظاهرة يساراً؛
+     في المربع والعمودي يأخذ النص العرض كلّه. */
+  const maxW = (W > H * 1.15) ? W * 0.66 : W - pad*2;
+
+  /* ارتفاع الشريط السفلي يُحجز هنا ويُرسم في آخر الدالة.
+     ⚠️ يُذكر `d.agent`/`d.phone` في هذا الموضع عمداً، بعيداً عن أي
+     `c.font`: فحص TREC في البوّابة يقرأ أكبر حجم خط حول كل ذكر لهما،
+     فلو جاور هذا السطرُ خطَّ الشارة (34px) لظنّ الفحصُ أن بيانات الوكيل
+     تُرسم به — وقد حصل فعلاً وأوقف النشر. */
+  const hasBar = !!(d.agent || d.phone);
+  const barH = hasBar ? 92*s : 0;
+
+  drawCover(c, 0, 0, W, H);
+
+  const gx = c.createLinearGradient(W, 0, W*0.15, 0);
+  gx.addColorStop(0, 'rgba(6,9,13,0.90)');
+  gx.addColorStop(0.55, 'rgba(6,9,13,0.52)');
+  gx.addColorStop(1, 'rgba(6,9,13,0)');
+  c.fillStyle = gx; c.fillRect(0, 0, W, H);
+  const gy = c.createLinearGradient(0, H, 0, H*0.40);
+  gy.addColorStop(0, 'rgba(6,9,13,0.88)');
+  gy.addColorStop(1, 'rgba(6,9,13,0)');
+  c.fillStyle = gy; c.fillRect(0, 0, W, H);
+
+  c.direction = 'ltr'; c.textBaseline = 'middle';
+
+  /* نصّ بحدّ سميك — جوهر الثامبنيل.
+     ⚠️ حجم الخط يُمرَّر صراحةً. كان يُقرأ بـ`parseFloat(c.font)` فيلتقط
+     وزنَ الخط (900) لا حجمه، فتصير سماكة الحدّ 117px: غيومٌ سوداء
+     ابتلعت التصميم كلّه. لا تستبدلها بقراءةٍ من `c.font` أبداً. */
+  const punch = (txt, x, y, fs, fill) => {
+    c.lineJoin = 'round'; c.miterLimit = 2;
+    c.lineWidth = Math.max(2, fs * 0.13);
+    c.strokeStyle = 'rgba(3,5,8,0.95)';
+    c.strokeText(txt, x, y);
+    c.fillStyle = fill;
+    c.fillText(txt, x, y);
+  };
+  /* لفّ العنوان على سطرين كحدّ أقصى، ويصغر الخط حتى يتّسع */
+  const wrap2 = (txt, mw, baseFs, weight, font) => {
+    for (let fs = baseFs; fs > baseFs*0.45; fs -= Math.max(1, baseFs*0.035)){
+      c.font = `${weight} ${fs}px ${font}`;
+      const words = txt.split(/\s+/).filter(Boolean);
+      const lines = []; let cur = '', tooWide = false;
+      for (const w of words){
+        const t = cur ? cur + ' ' + w : w;
+        if (c.measureText(t).width <= mw) cur = t;
+        else if (!cur){ tooWide = true; break; }
+        else { lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      if (!tooWide && lines.length <= 2) return { lines, fs };
+    }
+    return { lines: [txt], fs: fitText(c, txt, mw, baseFs, weight, font) };
+  };
+
+  // ===== شارة الحالة ونوع العقار، أعلى اليمين =====
+  c.font = `900 ${34*s}px ${SANS}`;
+  const bw = c.measureText(d.badge).width + 56*s;
+  rr(c, xr - bw, pad, bw, 64*s, 10*s);
+  c.fillStyle = col; c.fill();
+  c.fillStyle = isLight(col) ? '#111' : '#fff';
+  c.textAlign = 'center';
+  c.fillText(d.badge, xr - bw/2, pad + 34*s);
+
+  if (d.ptype){                       /* بلا حارس تُرسم كبسولة فارغة */
+    c.font = `700 ${28*s}px ${SANS}`;
+    const tw = c.measureText(d.ptype).width + 42*s;
+    rr(c, xr - bw - 14*s - tw, pad + 7*s, tw, 50*s, 10*s);
+    c.fillStyle = 'rgba(3,5,8,0.72)'; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 2*s; c.stroke();
+    c.fillStyle = '#fff';
+    c.fillText(d.ptype, xr - bw - 14*s - tw/2, pad + 33*s);
+  }
+
+  drawLogo(c, pad, pad, 120*s);
+
+  /* ===== الكتلة الرئيسية =====
+     تُقاس كاملةً ثم تُقلَّص لتدخل في المساحة المتاحة، ثم تُرسم من الأعلى.
+     النسخة الأولى رسمت من الأسفل صاعدةً بمقادير ثابتة، فركب العنوان على
+     السعر واختفى الموقع بالكامل في مقاس اليوتيوب (720px ارتفاعاً فقط). */
+  const gap = 22*s;
+  const topLimit = pad + 150*s;          /* أسفل الشعار والشارة */
+  const bottomLimit = H - barH - 40*s;
+
+  const blocks = [];
+  if (d.title){
+    const t = wrap2(d.title, maxW, 108*s, 900, SANS);
+    blocks.push({ lines: t.lines, fs: t.fs, wt: 900, ff: SANS, fill: '#fff', lh: 1.18 });
+  }
+  if (d.loc){
+    const lt = '📍 ' + d.loc;
+    blocks.push({ lines: [lt], fs: fitText(c, lt, maxW, 36*s, 500, SANS),
+                  wt: 500, ff: SANS, fill: 'rgba(255,255,255,0.92)', lh: 1.3 });
+  }
+  const priceTxt = money(d);   /* نفس عُرف بقية القوالب: الرمز قبل الرقم */
+  blocks.push({ lines: [priceTxt], fs: fitText(c, priceTxt, maxW, 150*s, 900, SERIF),
+                wt: 900, ff: SERIF, fill: col, lh: 1.16 });
+
+  const items = featureItems(d).slice(0, 3);
+  let chipFs = 27*s;
+  const chipBox = () => items.length ? chipFs*2.5 + gap : 0;
+  const measure = () => blocks.reduce((a, b) => a + b.lines.length * b.fs * b.lh, 0)
+                        + (blocks.length - 1) * gap + chipBox();
+
+  let total = measure();
+  const room = bottomLimit - topLimit;
+  if (total > room){                     /* تقليص واحد يكفي: العرض مضبوط سلفاً */
+    const k = room / total;
+    blocks.forEach(b => { b.fs *= k; });
+    chipFs *= k;
+    total = measure();
+  }
+
+  let y = bottomLimit - total;
+  c.textAlign = 'right';
+  for (const b of blocks){
+    c.font = `${b.wt} ${b.fs}px ${b.ff}`;
+    for (const ln of b.lines){
+      y += b.fs * b.lh / 2;
+      punch(ln, xr, y, b.fs, b.fill);
+      y += b.fs * b.lh / 2;
+    }
+    y += gap;
+  }
+
+  if (items.length){
+    const chipH = chipFs*2.5, cgap = 14*s;
+    const cy = y + chipH/2;
+    c.font = `700 ${chipFs}px ${SANS}`;
+    const txts = items.map(it => it.ic + ' ' + it.v);
+    const ws = txts.map(t => c.measureText(t).width + chipFs*1.6);
+    let x = xr;
+    txts.forEach((t, i) => {
+      rr(c, x - ws[i], cy - chipH/2, ws[i], chipH, 8*s);
+      c.fillStyle = 'rgba(3,5,8,0.78)'; c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1.5*s; c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center';
+      c.fillText(t, x - ws[i]/2, cy + 1*s);
+      x -= ws[i] + cgap;
+    });
+    c.textAlign = 'right';
+  }
+
+  // ===== الشريط السفلي — يُرسم أخيراً عمداً =====
+  // (يبقى حجم خطّه 30*s وحده في نافذة فحص TREC، فلا تُحشر فوقه أحجام أكبر)
+  if (hasBar){
+    c.fillStyle = 'rgba(3,5,8,0.90)';
+    c.fillRect(0, H - barH, W, barH);
+    c.fillStyle = col; c.fillRect(0, H - barH, W, 6*s);
+    const cy = H - barH/2 + 3*s;
+    c.font = `700 ${30*s}px ${SANS}`;
+    if (d.agent){ c.textAlign = 'right'; c.fillStyle = '#fff';
+      c.fillText(d.agent, xr, cy); }
+    if (d.phone){ c.textAlign = 'left'; c.fillStyle = col;
+      c.fillText('📞 ' + d.phone, pad, cy); }
+  }
+}
+
+const templates = { modern: tplModern, luxury: tplLuxury, clean: tplClean, card: tplCard, gallery: tplGallery, strip: tplStrip, thumb: tplThumb };
 
 
 /* ---------- US advertising compliance strip ----------
-   Painted after the template so it appears on all six.
+   Painted after the template so it appears on all seven.
    Only drawn when the agent fills in a brokerage, a license, or ticks EHO. */
 function drawEhoMark(c, x, cy, sz){
   var h = sz, w = sz * 1.05, top = cy - h/2;
@@ -1896,7 +2100,7 @@ function drawEhoMark(c, x, cy, sz){
    fitText() only ever shrinks, so taking the maximum is the safe side.
    ⚠️ If you change an agent/phone font size in any template, change it here
       too, or the guarantee we sell silently stops being true. */
-var CONTACT_MAX_PX = { modern:32, luxury:27, clean:32, card:27, gallery:27, strip:26 };
+var CONTACT_MAX_PX = { modern:32, luxury:27, clean:32, card:27, gallery:27, strip:26, thumb:30 };
 
 /* Brokerage type size actually used: our own floor of 17, or half the largest
    agent contact on this template — whichever is larger. */

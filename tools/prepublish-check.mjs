@@ -120,7 +120,8 @@ for (const f of pages) {
 
       /* اسم الدالة لكل قالب كما هو مربوط في كائن templates */
       const FN = { modern:'tplModern', luxury:'tplLuxury', clean:'tplClean',
-                   card:'tplCard', gallery:'tplGallery', strip:'tplStrip' };
+                   card:'tplCard', gallery:'tplGallery', strip:'tplStrip',
+                   thumb:'tplThumb' };
 
       for (const [tpl, fn] of Object.entries(FN)) {
         const start = src.indexOf(`function ${fn}(`);
