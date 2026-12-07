@@ -3153,8 +3153,9 @@ $('btnAuthGo').onclick = async () => {
           $('authModal').classList.remove('open');
           $('cloudMsg').textContent = '✅ Welcome — your first download is free. Hit “Download PNG”.';
         } else {
+          /* لا يُرسَل بريد تأكيد — انظر الملاحظة في النسخة العربية */
           msg.className = 'msg ok';
-          msg.textContent = 'Account created! You can sign in now.';
+          msg.textContent = 'Account created — hit “Sign in” with the same email and password.';
         }
       }
     }

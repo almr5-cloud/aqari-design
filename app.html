@@ -2849,8 +2849,11 @@ $('btnAuthGo').onclick = async () => {
           $('authModal').classList.remove('open');
           $('cloudMsg').textContent = '✅ أهلاً بك — تحميلك الأول مجاني، اضغط «تحميل الصورة PNG»';
         } else {
+          /* لا يُرسَل بريد تأكيد إطلاقاً (fb.js لا ينادي
+             sendEmailVerification)، فالقول «اضغط رابط التأكيد» وعدٌ
+             بشيء لا يصل — ينتظره العميل ثم يرحل. */
           msg.className = 'msg ok';
-          msg.textContent = 'تم إنشاء الحساب! افتح بريدك (وتفقد مجلد Spam) واضغط رابط التأكيد ثم عد وسجّل الدخول';
+          msg.textContent = 'تم إنشاء الحساب — اضغط «دخول» بنفس البريد وكلمة المرور';
         }
       }
     }
